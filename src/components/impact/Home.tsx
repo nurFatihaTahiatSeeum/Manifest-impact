@@ -50,12 +50,12 @@ export function Home({ s, set, name }: { s: ImpactState; set: (f: (s: ImpactStat
   const [draft, setDraft] = useState("");
   const [moodOpen, setMoodOpen] = useState(false);
   const custom = s.identity?.date === today() ? s.identity : null;
-  const id = custom?.text ?? IDS[new Date().getDate() % IDS.length];
+  const id = custom?.text ?? IDS[new Date().getDate() % IDS.length] ?? "";
   const [pep, setPep] = useState<string | null>(null);
   const [editId, setEditId] = useState(false);
   const [idDraft, setIdDraft] = useState("");
   const setIdentity = (text: string, source?: string) => set((x) => ({ ...x, identity: { text, source, date: today() } }));
-  const shuffle = () => { const q = QUOTES[Math.floor(Math.random() * QUOTES.length)]; setIdentity(q[0], q[1]); };
+  const shuffle = () => { const q = QUOTES[Math.floor(Math.random() * QUOTES.length)]; if (q) setIdentity(q[0], q[1]); };
 
   const complete = () => {
     confetti({ particleCount: 140, spread: 80, origin: { y: 0.6 }, colors: ["#f4a63a", "#ff7a59", "#c6f45a", "#fff3dc"] });
@@ -93,7 +93,7 @@ export function Home({ s, set, name }: { s: ImpactState; set: (f: (s: ImpactStat
             <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
               <div className="flex flex-wrap gap-2 pt-3">
                 {MOODS.map(([l, e, v]) => (
-                  <Tap key={l} v={log.moodLabel === l ? "lime" : "soft"} onClick={() => { set((x) => patchDay(x, { mood: v, moodLabel: l })); setMoodOpen(false); setPep(PEP[l]); setTimeout(() => setPep(null), 3500); }}>
+                  <Tap key={l} v={log.moodLabel === l ? "lime" : "soft"} onClick={() => { set((x) => patchDay(x, { mood: v, moodLabel: l })); setMoodOpen(false); setPep(PEP[l] ?? null); setTimeout(() => setPep(null), 3500); }}>
                     {e} {l}
                   </Tap>
                 ))}
@@ -110,7 +110,7 @@ export function Home({ s, set, name }: { s: ImpactState; set: (f: (s: ImpactStat
             <Label>Today's identity</Label>
             <div className="flex gap-1">
               <button aria-label="Book quote" onClick={shuffle} className="rounded-full bg-secondary p-1.5"><Shuffle className="h-3.5 w-3.5" /></button>
-              <button aria-label="Edit identity" onClick={() => { setIdDraft(id); setEditId(!editId); }} className="rounded-full bg-secondary p-1.5">{editId ? <X className="h-3.5 w-3.5" /> : <Pencil className="h-3.5 w-3.5" />}</button>
+              <button aria-label="Edit identity" onClick={() => { setIdDraft(id ?? ""); setEditId(!editId); }} className="rounded-full bg-secondary p-1.5">{editId ? <X className="h-3.5 w-3.5" /> : <Pencil className="h-3.5 w-3.5" />}</button>
             </div>
           </div>
           {editId ? (

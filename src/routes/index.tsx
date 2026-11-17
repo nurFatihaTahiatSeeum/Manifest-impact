@@ -43,7 +43,7 @@ function App() {
   const [skip, setSkip] = useState(true);
   const [err, setErr] = useState("");
   useEffect(() => { setSkip(localStorage.getItem("impact-skip-signin") === "1"); }, []);
-  const displayName = s?.name || (user?.user_metadata?.full_name as string | undefined)?.split(" ")[0] || (user?.user_metadata?.name as string | undefined) || "";
+  const displayName = s?.name || (user?.user_metadata?.["full_name"] as string | undefined)?.split(" ")[0] || (user?.user_metadata?.["name"] as string | undefined) || "";
   const night = !!s && (s.forceNight ?? (tab === "unwind" || isNightHour()));
 
   useEffect(() => {

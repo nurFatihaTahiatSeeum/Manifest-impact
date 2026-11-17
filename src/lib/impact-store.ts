@@ -17,7 +17,7 @@ export type ImpactState = {
   reflection: Record<string, string>;
   pro: boolean;
   forceNight: boolean | null;
-  identity?: { text: string; source?: string; date: string };
+  identity?: { text: string; source?: string | undefined; date: string };
 };
 
 export const today = (d = new Date()) => d.toISOString().slice(0, 10);
