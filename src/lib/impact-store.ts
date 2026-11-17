@@ -1,0 +1,112 @@
+import { useCallback, useEffect, useState } from "react";
+
+export type Task = { id: string; text: string; stars: 1 | 2 | 3; done: boolean; date: string };
+export type Meal = { id: string; name: string; kcal: number; p: number; c: number; f: number; date: string };
+export type Goal = { id: string; title: string; area: string; scene: string; next: string; milestones: { t: string; done: boolean }[] };
+export type DayLog = { mood?: number; moodLabel?: string; routine?: boolean; focusMin: number; tasksDone: number; distractions: string[] };
+export type Gratitude = { id: string; text: string; photo?: string | undefined; date: string };
+
+export type ImpactState = {
+  name: string;
+  priority: { text: string; done: boolean; date: string };
+  tasks: Task[];
+  meals: Meal[];
+  goals: Goal[];
+  gratitude: Gratitude[];
+  days: Record<string, DayLog>;
+  reflection: Record<string, string>;
+  pro: boolean;
+  forceNight: boolean | null;
+};
+
+export const today = (d = new Date()) => d.toISOString().slice(0, 10);
+export const uid = () => Math.random().toString(36).slice(2, 10);
+
+const initial = (): ImpactState => ({
+  name: "",
+  priority: { text: "", done: false, date: today() },
+  tasks: [],
+  meals: [],
+  goals: [
+    {
+      id: uid(),
+      title: "Ship my first portfolio project",
+      area: "Career",
+      scene: "I open my laptop, the site is live, and recruiters are replying.",
+      next: "Sketch the homepage in 20 minutes",
+      milestones: [
+        { t: "Pick the project idea", done: true },
+        { t: "Build the MVP", done: false },
+        { t: "Share it publicly", done: false },
+      ],
+    },
+  ],
+  gratitude: [],
+  days: {},
+  reflection: {},
+  pro: false,
+  forceNight: null,
+});
+
+const KEY = "impact-os-v2";
+let mem: ImpactState | null = null;
+const subs = new Set<(s: ImpactState) => void>();
+
+function load(): ImpactState {
+  if (mem) return mem;
+  try {
+    const raw = localStorage.getItem(KEY);
+    mem = raw ? { ...initial(), ...JSON.parse(raw) } : initial();
+  } catch {
+    mem = initial();
+  }
+  // Roll over: new day resets priority; pending tasks move to today.
+  const t = today();
+  if (mem!.priority.date !== t) mem!.priority = { text: "", done: false, date: t };
+  mem!.tasks = mem!.tasks.filter((x) => !(x.done && x.date !== t)).map((x) => (x.done ? x : { ...x, date: t }));
+  return mem!;
+}
+
+export function setImpact(fn: (s: ImpactState) => ImpactState) {
+  mem = fn(load());
+  localStorage.setItem(KEY, JSON.stringify(mem));
+  subs.forEach((s) => s(mem!));
+}
+
+export function useImpact() {
+  const [s, setS] = useState<ImpactState | null>(null);
+  useEffect(() => {
+    setS(load());
+    subs.add(setS);
+    return () => {
+      subs.delete(setS);
+    };
+  }, []);
+  const update = useCallback(setImpact, []);
+  return [s, update] as const;
+}
+
+export function dayLog(s: ImpactState, d = today()): DayLog {
+  return s.days[d] ?? { focusMin: 0, tasksDone: 0, distractions: [] };
+}
+export function patchDay(s: ImpactState, p: Partial<DayLog>, d = today()): ImpactState {
+  return { ...s, days: { ...s.days, [d]: { ...dayLog(s, d), ...p } } };
+}
+export function streak(s: ImpactState) {
+  let n = 0;
+  const d = new Date();
+  for (;;) {
+    const l = s.days[today(d)];
+    const active = l && (l.focusMin > 0 || l.tasksDone > 0 || l.mood || l.routine);
+    if (!active) {
+      if (n === 0 && today(d) === today()) { d.setDate(d.getDate() - 1); continue; }
+      break;
+    }
+    n++;
+    d.setDate(d.getDate() - 1);
+  }
+  return n;
+}
+export function isNightHour(h = new Date().getHours()) {
+  return h >= 19 || h < 5;
+}

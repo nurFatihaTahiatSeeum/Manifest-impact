@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+<!-- AGENT-MEMORY:BEGIN -->
+- ImpAct is a single-route tabbed app (src/routes/index.tsx) with data in localStorage via src/lib/impact-store.ts — no backend was requested; data is per-device.
+- Pro license keys are validated client-side by SHA-256 hash list in src/lib/license.ts — matches the prototype spec.
+<!-- AGENT-MEMORY:END -->

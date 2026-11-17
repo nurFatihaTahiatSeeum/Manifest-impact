@@ -1,23 +1,88 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Home as HomeI, Sunrise, Target, Moon, BarChart3, Settings, Crown } from "lucide-react";
+import { useImpact, isNightHour } from "@/lib/impact-store";
+import { Home } from "@/components/impact/Home";
+import { Routine } from "@/components/impact/Routine";
+import { Vision } from "@/components/impact/Vision";
+import { Unwind } from "@/components/impact/Unwind";
+import { Insights } from "@/components/impact/Insights";
+import { ProModal, SettingsDrawer } from "@/components/impact/Modals";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "ImpAct — Calm, High‑Performance Daily OS" },
+      { name: "description", content: "Lock in your #1 priority, run focus sprints, track goals and unwind — built for students and young professionals." },
+      { property: "og:title", content: "ImpAct — Calm, High‑Performance Daily OS" },
+      { property: "og:description", content: "Focus sprints, routines, 90‑day goals and night reflection in one calm app." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: App,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+const TABS = [
+  { id: "home", label: "Home", Icon: HomeI },
+  { id: "routine", label: "Routine", Icon: Sunrise },
+  { id: "vision", label: "Vision", Icon: Target },
+  { id: "unwind", label: "Unwind", Icon: Moon },
+  { id: "insights", label: "Insights", Icon: BarChart3 },
+] as const;
+type Tab = (typeof TABS)[number]["id"];
+
+function App() {
+  const [s, set] = useImpact();
+  const [tab, setTab] = useState<Tab>("home");
+  const [pro, setPro] = useState(false);
+  const [settings, setSettings] = useState(false);
+  const night = !!s && (s.forceNight ?? (tab === "unwind" || isNightHour()));
+
+  useEffect(() => {
+    document.body.classList.toggle("night", night);
+  }, [night]);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-glow">
+      <div className="mx-auto max-w-md px-4 pb-32 pt-4">
+        <div className="mb-2 flex items-center justify-between">
+          <span className="text-lg font-extrabold tracking-tight">Imp<span className="text-ember">Act</span></span>
+          <div className="flex gap-2">
+            {s && !s.pro && (
+              <button onClick={() => setPro(true)} className="flex items-center gap-1 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold text-primary"><Crown className="h-3.5 w-3.5" /> Pro</button>
+            )}
+            <button aria-label="Settings" onClick={() => setSettings(true)} className="rounded-full bg-secondary p-2"><Settings className="h-4 w-4" /></button>
+          </div>
+        </div>
+        {!s ? (
+          <div className="glass mt-10 h-40 animate-pulse" />
+        ) : (
+          <AnimatePresence mode="wait">
+            <motion.main key={tab} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }}>
+              {tab === "home" && <Home s={s} set={set} />}
+              {tab === "routine" && <Routine s={s} set={set} />}
+              {tab === "vision" && <Vision s={s} set={set} />}
+              {tab === "unwind" && <Unwind s={s} set={set} />}
+              {tab === "insights" && <Insights s={s} onPro={() => setPro(true)} />}
+            </motion.main>
+          </AnimatePresence>
+        )}
+      </div>
+
+      <nav className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-[calc(100%-2rem)] max-w-md justify-between rounded-full border border-border bg-popover/85 p-1.5 backdrop-blur-xl">
+        {TABS.map(({ id, label, Icon }) => (
+          <motion.button key={id} whileTap={{ scale: 0.88 }} onClick={() => setTab(id)} className="relative flex flex-1 flex-col items-center gap-0.5 rounded-full py-2 text-[10px] font-semibold">
+            {tab === id && <motion.span layoutId="pill" className="absolute inset-0 rounded-full bg-ember" transition={{ type: "spring", stiffness: 400, damping: 30 }} />}
+            <Icon className={`relative h-5 w-5 ${tab === id ? "text-primary-foreground" : "text-muted-foreground"}`} />
+            <span className={`relative ${tab === id ? "text-primary-foreground" : "text-muted-foreground"}`}>{label}</span>
+          </motion.button>
+        ))}
+      </nav>
+
+      {s && <ProModal open={pro} onClose={() => setPro(false)} s={s} />}
+      {s && <SettingsDrawer open={settings} onClose={() => setSettings(false)} s={s} onPro={() => setPro(true)} />}
     </div>
   );
 }
