@@ -4,6 +4,7 @@ import { X, Crown, Download, Upload, Check } from "lucide-react";
 import { Label, Tap, inputCls } from "./ui";
 import { type ImpactState, setImpact } from "@/lib/impact-store";
 import { verifyLicense } from "@/lib/license";
+import { useCloudSync, signInWithGoogle, signOut, syncNow } from "@/lib/cloud-sync";
 
 function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
   return (
@@ -63,7 +64,43 @@ export function SettingsDrawer({ open, onClose, s, onPro }: { open: boolean; onC
         <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-secondary px-4 py-2.5 text-sm font-semibold"><Upload className="h-4 w-4" /> Restore<input type="file" accept="application/json" hidden onChange={(e) => restore(e.target.files?.[0])} /></label>
       </div>
       {msg && <p className="mt-2 text-xs text-accent">{msg}</p>}
+      <SyncSection pro={s.pro} onPro={() => { onClose(); onPro(); }} />
       {!s.pro && <Tap className="mt-5 w-full" onClick={() => { onClose(); onPro(); }}><Crown className="h-4 w-4" /> Upgrade to Pro</Tap>}
     </Sheet>
+  );
+}
+
+const GoogleG = () => (
+  <svg aria-hidden="true" width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+);
+
+function SyncSection({ pro, onPro }: { pro: boolean; onPro: () => void }) {
+  const { user, status, lastSynced } = useCloudSync();
+  const [err, setErr] = useState("");
+  const label = { idle: "", syncing: "Syncing…", synced: lastSynced ? `Synced ${new Date(lastSynced).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "Synced", error: "Sync failed — check your connection" }[status];
+  return (
+    <div className="mt-5">
+      <Label>Sync across devices</Label>
+      {!user ? (
+        <>
+          <button type="button" onClick={() => signInWithGoogle().catch(() => setErr("Sign-in didn't work. Try again."))}
+            className="inline-flex w-full items-center justify-center gap-2.5 rounded-full border border-[#8E918F] bg-[#131314] px-3 py-2.5 text-sm font-medium text-[#E3E3E3]">
+            <GoogleG /> Continue with Google
+          </button>
+          <p className="mt-2 text-xs text-muted-foreground">Optional. Pro members keep streaks, tasks and Pro status in step on phone and laptop.</p>
+          {err && <p className="mt-1 text-xs text-coral">{err}</p>}
+        </>
+      ) : (
+        <div className="rounded-2xl bg-secondary p-3 text-sm">
+          <p className="truncate font-semibold">{user.email}</p>
+          {pro ? <p className="mt-1 text-xs text-accent">{label || "Sync on"}</p>
+               : <p className="mt-1 text-xs text-muted-foreground">Signed in. <button className="font-semibold text-ember underline" onClick={onPro}>Unlock Pro</button> to turn on sync.</p>}
+          <div className="mt-3 flex gap-2">
+            {pro && <Tap v="soft" onClick={() => void syncNow()}>Sync now</Tap>}
+            <Tap v="soft" onClick={() => void signOut()}>Sign out</Tap>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

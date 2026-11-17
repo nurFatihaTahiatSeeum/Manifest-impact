@@ -30,7 +30,8 @@ use the editor.
 <!-- LOVABLE:END -->
 
 <!-- AGENT-MEMORY:BEGIN -->
-- ImpAct is a single-route tabbed app (src/routes/index.tsx) with data in localStorage via src/lib/impact-store.ts — no backend was requested; data is per-device.
+- ImpAct is a single-route tabbed app; localStorage (src/lib/impact-store.ts) stays the source of truth so the app works offline.
+- Optional Google sign-in + Pro-only sync via src/lib/cloud-sync.ts: whole state stored as jsonb in public.user_state (one row per user, RLS own-row); merge on sign-in, debounced upsert on change.
 - Pro license keys are validated client-side by SHA-256 hash list in src/lib/license.ts — matches the prototype spec.
 - Offline/PWA: vite-plugin-pwa generateSW, registered only via src/lib/pwa.ts (guards dev/preview) — preview must never run a SW.
 <!-- AGENT-MEMORY:END -->

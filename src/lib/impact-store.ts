@@ -73,6 +73,9 @@ export function setImpact(fn: (s: ImpactState) => ImpactState) {
   subs.forEach((s) => s(mem!));
 }
 
+export function getImpact() { return load(); }
+export function subscribeImpact(fn: (s: ImpactState) => void) { subs.add(fn); return () => { subs.delete(fn); }; }
+
 export function useImpact() {
   const [s, setS] = useState<ImpactState | null>(null);
   useEffect(() => {
