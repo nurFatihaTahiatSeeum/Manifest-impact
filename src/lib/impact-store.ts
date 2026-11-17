@@ -4,7 +4,7 @@ export type Task = { id: string; text: string; stars: 1 | 2 | 3; done: boolean; 
 export type Meal = { id: string; name: string; kcal: number; p: number; c: number; f: number; date: string };
 export type Goal = { id: string; title: string; area: string; scene: string; next: string; milestones: { t: string; done: boolean }[] };
 export type DayLog = { mood?: number; moodLabel?: string; routine?: boolean; focusMin: number; tasksDone: number; distractions: string[] };
-export type Gratitude = { id: string; text: string; photo?: string | undefined; date: string };
+export type Gratitude = { id: string; text: string; photo?: string | undefined; date: string; title?: string | undefined; photos?: string[] | undefined; theme?: number | undefined };
 
 export type ImpactState = {
   name: string;

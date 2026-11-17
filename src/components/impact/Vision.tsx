@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Plus, Trash2, ArrowRight } from "lucide-react";
 import { Card, Label, Tap, inputCls } from "./ui";
+import { GratitudeJournal } from "./Gratitude";
 import { type ImpactState, uid } from "@/lib/impact-store";
 
 const AREAS = ["Career", "Study", "Health", "Money", "Mind", "Relationships", "Creative"];
@@ -54,6 +55,7 @@ export function Vision({ s, set }: { s: ImpactState; set: (f: (s: ImpactState) =
           </Card>
         );
       })}
+      <GratitudeJournal s={s} set={set} />
     </div>
   );
 }

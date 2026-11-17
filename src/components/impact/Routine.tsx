@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Star, Trash2, Play, Pause, RotateCcw, ImagePlus, Plus } from "lucide-react";
+import { Star, Trash2, Play, Pause, RotateCcw, Plus } from "lucide-react";
 import { Card, Label, Tap, inputCls } from "./ui";
 import { type ImpactState, dayLog, patchDay, today, uid } from "@/lib/impact-store";
 import { estimate } from "@/lib/food";
@@ -128,35 +128,6 @@ function Tasks({ s, set }: { s: ImpactState; set: Set }) {
   );
 }
 
-function GratitudeJ({ s, set }: { s: ImpactState; set: Set }) {
-  const [t, setT] = useState(""); const [photo, setPhoto] = useState<string>();
-  const onFile = (f?: File) => {
-    if (!f) return;
-    const img = new Image(); const url = URL.createObjectURL(f);
-    img.onload = () => { const cv = document.createElement("canvas"); const sc = 480 / Math.max(img.width, img.height); cv.width = img.width * sc; cv.height = img.height * sc; cv.getContext("2d")!.drawImage(img, 0, 0, cv.width, cv.height); setPhoto(cv.toDataURL("image/jpeg", 0.7)); };
-    img.src = url;
-  };
-  return (
-    <Card>
-      <Label>Gratitude</Label>
-      <div className="flex gap-2">
-        <input className={inputCls} value={t} onChange={(e) => setT(e.target.value)} placeholder="Today I'm grateful for…" />
-        <label className="flex cursor-pointer items-center rounded-xl bg-secondary px-3"><ImagePlus className="h-4 w-4" /><input type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files?.[0])} /></label>
-      </div>
-      {photo && <img src={photo} alt="preview" className="mt-2 h-20 rounded-lg object-cover" />}
-      <Tap className="mt-3 w-full" disabled={!t.trim()} onClick={() => { set((x) => ({ ...x, gratitude: [{ id: uid(), text: t.trim(), photo, date: today() }, ...x.gratitude] })); setT(""); setPhoto(undefined); }}>Save moment</Tap>
-      <div className="mt-4 flex snap-x gap-3 overflow-x-auto pb-1">
-        {s.gratitude.slice(0, 12).map((g) => (
-          <div key={g.id} className="w-40 shrink-0 snap-start overflow-hidden rounded-xl bg-secondary">
-            {g.photo && <img src={g.photo} alt="" className="h-24 w-full object-cover" />}
-            <p className="p-3 text-xs">{g.text}</p>
-          </div>
-        ))}
-      </div>
-    </Card>
-  );
-}
-
 function Fuel({ s, set }: { s: ImpactState; set: Set }) {
   const [q, setQ] = useState(""); const [err, setErr] = useState("");
   const meals = s.meals.filter((m) => m.date === today());
@@ -186,19 +157,36 @@ function Fuel({ s, set }: { s: ImpactState; set: Set }) {
   );
 }
 
+const SUB = [
+  { id: "breath", label: "Breath" },
+  { id: "plan", label: "Plan" },
+  { id: "focus", label: "Focus" },
+  { id: "meals", label: "Meals" },
+] as const;
+
 export function Routine({ s, set }: { s: ImpactState; set: Set }) {
   const log = dayLog(s);
+  const [sub, setSub] = useState<(typeof SUB)[number]["id"]>("breath");
   return (
     <div className="space-y-4">
       <h2 className="pt-2 text-3xl font-extrabold tracking-tight">Routine</h2>
-      <Breath />
-      <Tap v={log.routine ? "lime" : "ghost"} className="w-full" onClick={() => set((x) => patchDay(x, { routine: !log.routine }))}>
-        {log.routine ? "✓ Morning routine done" : "Mark morning routine done"}
-      </Tap>
-      <Sprint s={s} set={set} />
-      <Tasks s={s} set={set} />
-      <GratitudeJ s={s} set={set} />
-      <Fuel s={s} set={set} />
+      <div className="flex gap-1 rounded-full border border-border bg-secondary/50 p-1">
+        {SUB.map((t) => (
+          <button key={t.id} onClick={() => setSub(t.id)} className="relative flex-1 rounded-full py-2 text-xs font-semibold">
+            {sub === t.id && <motion.span layoutId="subpill" className="absolute inset-0 rounded-full bg-accent" transition={{ type: "spring", stiffness: 400, damping: 30 }} />}
+            <span className={`relative ${sub === t.id ? "text-accent-foreground" : "text-muted-foreground"}`}>{t.label}</span>
+          </button>
+        ))}
+      </div>
+      {sub === "breath" && (<>
+        <Breath />
+        <Tap v={log.routine ? "lime" : "ghost"} className="w-full" onClick={() => set((x) => patchDay(x, { routine: !log.routine }))}>
+          {log.routine ? "✓ Morning routine done" : "Mark morning routine done"}
+        </Tap>
+      </>)}
+      {sub === "plan" && <Tasks s={s} set={set} />}
+      {sub === "focus" && <Sprint s={s} set={set} />}
+      {sub === "meals" && <Fuel s={s} set={set} />}
     </div>
   );
 }

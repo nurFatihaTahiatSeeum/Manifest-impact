@@ -107,7 +107,7 @@ export function Home({ s, set, name }: { s: ImpactState; set: (f: (s: ImpactStat
         <div className="absolute inset-0 bg-glow opacity-80" />
         <div className="relative">
           <div className="flex items-center justify-between">
-            <Label>Today's identity</Label>
+            <Label>Today's fuel</Label>
             <div className="flex gap-1">
               <button aria-label="Book quote" onClick={shuffle} className="rounded-full bg-secondary p-1.5"><Shuffle className="h-3.5 w-3.5" /></button>
               <button aria-label="Edit identity" onClick={() => { setIdDraft(id ?? ""); setEditId(!editId); }} className="rounded-full bg-secondary p-1.5">{editId ? <X className="h-3.5 w-3.5" /> : <Pencil className="h-3.5 w-3.5" />}</button>
