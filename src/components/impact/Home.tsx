@@ -1,13 +1,36 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import confetti from "canvas-confetti";
-import { Flame, Lock, Check, Sparkles } from "lucide-react";
+import { Flame, Lock, Check, Sparkles, Shuffle, Pencil, X } from "lucide-react";
 import { Card, Label, Tap, inputCls } from "./ui";
-import { type ImpactState, dayLog, patchDay, streak } from "@/lib/impact-store";
+import { type ImpactState, dayLog, patchDay, streak, today } from "@/lib/impact-store";
 
 const MOODS: [string, string, number][] = [
   ["Energized", "⚡", 5], ["Happy", "😀", 5], ["Calm", "😌", 4], ["Meh", "😶", 3],
   ["Tired", "😫", 2], ["Stressed", "🤯", 2], ["Sad", "😔", 1],
+];
+const PEP: Record<string, string> = {
+  Energized: "Hold on tight — you'll ace it today! 🚀",
+  Happy: "Love that energy. Ride it into your #1 priority! ✨",
+  Calm: "Calm minds do great work. Steady and focused. 🌿",
+  Meh: "Meh is fine. One small step and momentum follows. 👣",
+  Tired: "Go gentle. Do the one thing, then rest guilt‑free. 🛌",
+  Stressed: "Breathe. One task at a time — you've got this. 🫶",
+  Sad: "Be kind to yourself today. Small wins still count. 💛",
+};
+const QUOTES: [string, string][] = [
+  ["You do not rise to the level of your goals. You fall to the level of your systems.", "Atomic Habits — James Clear"],
+  ["Every action you take is a vote for the type of person you wish to become.", "Atomic Habits — James Clear"],
+  ["Habits are the compound interest of self‑improvement.", "Atomic Habits — James Clear"],
+  ["The rich don't work for money. They make money work for them.", "Rich Dad Poor Dad — Robert Kiyosaki"],
+  ["It's not how much money you make, but how much money you keep.", "Rich Dad Poor Dad — Robert Kiyosaki"],
+  ["Clarity about what matters provides clarity about what does not.", "Deep Work — Cal Newport"],
+  ["Begin with the end in mind.", "The 7 Habits of Highly Effective People — Stephen Covey"],
+  ["If you don't prioritize your life, someone else will.", "Essentialism — Greg McKeown"],
+  ["What is the ONE thing I can do such that by doing it everything else will be easier or unnecessary?", "The ONE Thing — Gary Keller"],
+  ["The obstacle in the path becomes the path.", "The Obstacle Is the Way — Ryan Holiday"],
+  ["Whether you think you can, or you think you can't — you're right.", "Henry Ford, via Mindset"],
+  ["Lost time is never found again.", "Poor Richard's Almanack — Benjamin Franklin"],
 ];
 const IDS = [
   "I take one meaningful step at a time.",
@@ -19,14 +42,20 @@ const IDS = [
   "Small actions, done daily, change a life.",
 ];
 
-export function Home({ s, set }: { s: ImpactState; set: (f: (s: ImpactState) => ImpactState) => void }) {
+export function Home({ s, set, name }: { s: ImpactState; set: (f: (s: ImpactState) => ImpactState) => void; name?: string }) {
   const h = new Date().getHours();
   const greet = h < 5 ? "Still up" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
   const st = streak(s);
   const log = dayLog(s);
   const [draft, setDraft] = useState("");
   const [moodOpen, setMoodOpen] = useState(false);
-  const id = IDS[new Date().getDate() % IDS.length];
+  const custom = s.identity?.date === today() ? s.identity : null;
+  const id = custom?.text ?? IDS[new Date().getDate() % IDS.length];
+  const [pep, setPep] = useState<string | null>(null);
+  const [editId, setEditId] = useState(false);
+  const [idDraft, setIdDraft] = useState("");
+  const setIdentity = (text: string, source?: string) => set((x) => ({ ...x, identity: { text, source, date: today() } }));
+  const shuffle = () => { const q = QUOTES[Math.floor(Math.random() * QUOTES.length)]; setIdentity(q[0], q[1]); };
 
   const complete = () => {
     confetti({ particleCount: 140, spread: 80, origin: { y: 0.6 }, colors: ["#f4a63a", "#ff7a59", "#c6f45a", "#fff3dc"] });
@@ -42,7 +71,7 @@ export function Home({ s, set }: { s: ImpactState; set: (f: (s: ImpactState) => 
           </p>
           <h1 className="mt-1 text-3xl font-extrabold tracking-tight">
             {greet},<br />
-            <span className="text-ember">{s.name || "operator"}.</span>
+            <span className="text-ember">{name || s.name || "friend"}.</span>
           </h1>
         </div>
         <motion.div
@@ -64,7 +93,7 @@ export function Home({ s, set }: { s: ImpactState; set: (f: (s: ImpactState) => 
             <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
               <div className="flex flex-wrap gap-2 pt-3">
                 {MOODS.map(([l, e, v]) => (
-                  <Tap key={l} v={log.moodLabel === l ? "lime" : "soft"} onClick={() => { set((x) => patchDay(x, { mood: v, moodLabel: l })); setMoodOpen(false); }}>
+                  <Tap key={l} v={log.moodLabel === l ? "lime" : "soft"} onClick={() => { set((x) => patchDay(x, { mood: v, moodLabel: l })); setMoodOpen(false); setPep(PEP[l]); setTimeout(() => setPep(null), 3500); }}>
                     {e} {l}
                   </Tap>
                 ))}
@@ -77,8 +106,24 @@ export function Home({ s, set }: { s: ImpactState; set: (f: (s: ImpactState) => 
       <Card className="relative overflow-hidden">
         <div className="absolute inset-0 bg-glow opacity-80" />
         <div className="relative">
-          <Label>Today's identity</Label>
-          <p className="text-xl font-bold leading-snug">"{id}"</p>
+          <div className="flex items-center justify-between">
+            <Label>Today's identity</Label>
+            <div className="flex gap-1">
+              <button aria-label="Book quote" onClick={shuffle} className="rounded-full bg-secondary p-1.5"><Shuffle className="h-3.5 w-3.5" /></button>
+              <button aria-label="Edit identity" onClick={() => { setIdDraft(id); setEditId(!editId); }} className="rounded-full bg-secondary p-1.5">{editId ? <X className="h-3.5 w-3.5" /> : <Pencil className="h-3.5 w-3.5" />}</button>
+            </div>
+          </div>
+          {editId ? (
+            <form onSubmit={(e) => { e.preventDefault(); if (idDraft.trim()) setIdentity(idDraft.trim()); setEditId(false); }} className="mt-2 space-y-2">
+              <input className={inputCls} value={idDraft} onChange={(e) => setIdDraft(e.target.value)} placeholder="Who do you choose to be today?" />
+              <Tap type="submit" className="w-full">Save identity</Tap>
+            </form>
+          ) : (
+            <>
+              <p className="text-xl font-bold leading-snug">"{id}"</p>
+              {custom?.source && <p className="mt-2 font-mono text-xs text-muted-foreground">— {custom.source}</p>}
+            </>
+          )}
         </div>
       </Card>
 
@@ -112,6 +157,14 @@ export function Home({ s, set }: { s: ImpactState; set: (f: (s: ImpactState) => 
           </div>
         ))}
       </div>
+      <AnimatePresence>
+        {pep && (
+          <motion.div initial={{ opacity: 0, y: 40, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 40 }} onClick={() => setPep(null)}
+            className="fixed inset-x-4 bottom-28 z-50 mx-auto max-w-sm rounded-2xl bg-ember p-4 text-center font-semibold text-primary-foreground shadow-glow">
+            {pep}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

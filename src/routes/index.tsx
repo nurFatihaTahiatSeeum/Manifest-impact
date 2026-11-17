@@ -8,6 +8,7 @@ import { Routine } from "@/components/impact/Routine";
 import { Vision } from "@/components/impact/Vision";
 import { Unwind } from "@/components/impact/Unwind";
 import { Insights } from "@/components/impact/Insights";
+import { useCloudSync, signInWithGoogle } from "@/lib/cloud-sync";
 import { ProModal, SettingsDrawer } from "@/components/impact/Modals";
 
 export const Route = createFileRoute("/")({
@@ -38,6 +39,11 @@ function App() {
   const [tab, setTab] = useState<Tab>("home");
   const [pro, setPro] = useState(false);
   const [settings, setSettings] = useState(false);
+  const { user, ready } = useCloudSync();
+  const [skip, setSkip] = useState(true);
+  const [err, setErr] = useState("");
+  useEffect(() => { setSkip(localStorage.getItem("impact-skip-signin") === "1"); }, []);
+  const displayName = s?.name || (user?.user_metadata?.full_name as string | undefined)?.split(" ")[0] || (user?.user_metadata?.name as string | undefined) || "";
   const night = !!s && (s.forceNight ?? (tab === "unwind" || isNightHour()));
 
   useEffect(() => {
@@ -56,12 +62,20 @@ function App() {
             <button aria-label="Settings" onClick={() => setSettings(true)} className="rounded-full bg-secondary p-2"><Settings className="h-4 w-4" /></button>
           </div>
         </div>
-        {!s ? (
+        {s && ready && !user && !skip ? (
+          <div className="glass mt-16 space-y-5 p-8 text-center">
+            <h1 className="text-3xl font-extrabold tracking-tight">Welcome to Imp<span className="text-ember">Act</span></h1>
+            <p className="text-muted-foreground">Sign in to personalise your day and keep your progress safe across devices.</p>
+            <button onClick={() => signInWithGoogle().catch((e) => setErr(String(e?.message ?? e)))} className="w-full rounded-full bg-ember py-3 font-semibold text-primary-foreground shadow-glow">Continue with Google</button>
+            {err && <p className="text-sm text-destructive">{err}</p>}
+            <button onClick={() => { localStorage.setItem("impact-skip-signin", "1"); setSkip(true); }} className="text-xs text-muted-foreground underline">Continue without an account</button>
+          </div>
+        ) : !s ? (
           <div className="glass mt-10 h-40 animate-pulse" />
         ) : (
           <AnimatePresence mode="wait">
             <motion.main key={tab} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }}>
-              {tab === "home" && <Home s={s} set={set} />}
+              {tab === "home" && <Home s={s} set={set} name={displayName} />}
               {tab === "routine" && <Routine s={s} set={set} />}
               {tab === "vision" && <Vision s={s} set={set} />}
               {tab === "unwind" && <Unwind s={s} set={set} />}

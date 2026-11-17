@@ -14,6 +14,7 @@ const emit = () => listeners.forEach((l) => l());
 let pushTimer: ReturnType<typeof setTimeout> | undefined;
 let applyingRemote = false;
 let started = false;
+let ready = false;
 
 async function push(s: ImpactState) {
   if (!user || !s.pro) return;
@@ -43,7 +44,7 @@ async function pullAndMerge() {
 export function startCloudSync() {
   if (started) return;
   started = true;
-  supabase.auth.getUser().then(({ data }) => { user = data.user; emit(); if (user) void pullAndMerge(); });
+  supabase.auth.getUser().then(({ data }) => { user = data.user; ready = true; emit(); if (user) void pullAndMerge(); });
   supabase.auth.onAuthStateChange((event, session) => {
     if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
     const prev = user?.id;
@@ -68,5 +69,5 @@ export const syncNow = () => pullAndMerge();
 export function useCloudSync() {
   const [, force] = useState(0);
   useEffect(() => { const l = () => force((n) => n + 1); listeners.add(l); return () => { listeners.delete(l); }; }, []);
-  return { user, status, lastSynced };
+  return { user, status, lastSynced, ready };
 }
