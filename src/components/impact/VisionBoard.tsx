@@ -7,7 +7,7 @@ import { shrinkPhoto } from "@/lib/journal";
 import { connectInspirations, strokePath } from "@/lib/vision-board";
 
 type Set = (f: (s: ImpactState) => ImpactState) => void;
-type TileNode = Node<VisionTile["data"] & { open: () => void }, "vision">;
+type TileNode = Node<VisionTile["data"] & { open: () => void; edit?: () => void }, "vision">;
 const EMPTY: VisionBoardState = { nodes: [], edges: [], strokes: [] };
 const TONES = { primary: "bg-primary text-primary-foreground", accent: "bg-accent text-accent-foreground", sky: "bg-sky text-primary-foreground", coral: "bg-coral text-primary-foreground" };
 function Tile({ data, selected }: NodeProps<TileNode>) {
@@ -15,7 +15,7 @@ function Tile({ data, selected }: NodeProps<TileNode>) {
     <Handle type="target" position={Position.Left} />
     {data.photo && <img src={data.photo} alt={data.title} className="pointer-events-none h-28 w-full object-cover" />}
     <div className="p-4"><h3 className="line-clamp-2 break-words text-base font-extrabold">{data.title}</h3>{data.text && <p className="mt-2 line-clamp-2 break-words text-xs leading-relaxed opacity-85">{data.text}</p>}
-      <Tap v="ghost" aria-label={`Read ${data.title}`} className="nodrag nopan mt-3 border-current/20 px-2 py-1 text-xs" onClick={(e) => { e.stopPropagation(); data.open(); }}><BookOpen className="h-3 w-3" /> Read</Tap>
+      <div className="mt-3 flex gap-2"><Tap v="ghost" aria-label={`Read ${data.title}`} className="nodrag nopan border-current/20 px-2 py-1 text-xs" onClick={(e) => { e.stopPropagation(); data.open(); }}><BookOpen className="h-3 w-3" /> Read</Tap><Tap v="ghost" aria-label={`Edit inspiration ${data.title}`} title="Edit inspiration" className="nodrag nopan border-current/20 p-1.5" onClick={(e) => { e.stopPropagation(); data.edit?.(); }}><Pencil className="h-3.5 w-3.5" /></Tap></div>
     </div>
     <Handle type="source" position={Position.Right} />
   </article>;
@@ -53,7 +53,7 @@ function Board({ s, set }: { s: ImpactState; set: Set }) {
     if (sizes.length) setMeasurements((current) => { const next = { ...current }; for (const change of sizes) { if (change.dimensions) next[change.id] = change.dimensions; } return next; });
     const persisted = changes.filter((change) => change.type !== "dimensions" && change.type !== "select");
     if (!persisted.length) return;
-    set((state) => { const current = state.visionBoard ?? EMPTY; const nodes = applyNodeChanges(persisted, current.nodes.map((node) => ({ ...node, type: "vision" as const, data: { ...node.data, open: () => {} } }))).map(({ id, position, data }) => { const { open: _open, ...content } = data; return { id, position, data: content }; }); return { ...state, visionBoard: { ...current, nodes } }; });
+    set((state) => { const current = state.visionBoard ?? EMPTY; const nodes = applyNodeChanges<TileNode>(persisted, current.nodes.map((node) => ({ ...node, type: "vision" as const, data: { ...node.data, open: () => {} } }))).map(({ id, position, data }) => { const { open: _open, edit: _edit, ...content } = data; return { id, position, data: content }; }); return { ...state, visionBoard: { ...current, nodes } }; });
   }, [set]);
   const changeEdges = useCallback((changes: EdgeChange[]) => {
     set((state) => { const current = state.visionBoard ?? EMPTY; return { ...state, visionBoard: { ...current, edges: applyEdgeChanges(changes, current.edges) } }; });
@@ -109,7 +109,7 @@ function Board({ s, set }: { s: ImpactState; set: Set }) {
       {selected && board.edges.some((e) => e.source === selected || e.target === selected) && <Tap v="ghost" aria-label="Remove selected connections" title="Remove selected connections" className="ml-auto p-2" onClick={() => set((state) => { const current = state.visionBoard ?? EMPTY; return { ...state, visionBoard: { ...current, edges: current.edges.filter((e) => e.source !== selected && e.target !== selected) } }; })}><Link2 className="h-4 w-4" /><X className="h-3 w-3" /></Tap>}
     </div>
     <div ref={canvas} className="vision-canvas relative w-full overflow-hidden rounded-lg border border-border bg-secondary/30">
-      <ReactFlow<TileNode> nodes={board.nodes.map((node) => ({ ...node, measured: measurements[node.id] ?? {}, type: "vision", selected: node.id === selected || node.id === linkFrom, data: { ...node.data, open: () => setReading(node.id) } }))} edges={board.edges} nodeTypes={nodeTypes}
+      <ReactFlow<TileNode> nodes={board.nodes.map((node) => ({ ...node, measured: measurements[node.id] ?? {}, type: "vision", selected: node.id === selected || node.id === linkFrom, data: { ...node.data, open: () => setReading(node.id), edit: () => start(node) } }))} edges={board.edges} nodeTypes={nodeTypes}
         onNodesChange={changeNodes} onEdgesChange={changeEdges} onConnect={connect} onNodeClick={(_, node) => {
           setSelected(node.id);
           if (mode === "connect") {
