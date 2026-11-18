@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { Star, Trash2, Play, Pause, RotateCcw, Plus } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import confetti from "canvas-confetti";
+import { Star, Trash2, Play, Pause, RotateCcw, Plus, Target, X, ListPlus } from "lucide-react";
 import { Card, Label, Tap, inputCls } from "./ui";
 import { type ImpactState, dayLog, patchDay, today, uid } from "@/lib/impact-store";
 import { estimate } from "@/lib/food";
@@ -49,13 +50,26 @@ function Sprint({ s, set }: { s: ImpactState; set: Set }) {
   const [prog, setProg] = useState(0);
   const counted = useRef(0);
   const log = dayLog(s);
+  const [goal, setGoal] = useState("");
+  const [notes, setNotes] = useState<{ id: string; text: string }[]>([]);
+  const [note, setNote] = useState("");
+  const [ended, setEnded] = useState(false);
+  const [showEnd, setShowEnd] = useState(false);
+  const [made, setMade] = useState<string | null>(null);
+  const addToTodo = (items: { id: string; text: string }[]) => {
+    if (!items.length) return;
+    set((x) => ({ ...x, tasks: [...x.tasks, ...items.map((n) => ({ id: uid(), text: n.text, stars: 2 as const, done: false, date: today() }))] }));
+    setNotes((l) => l.filter((n) => !items.some((i) => i.id === n.id)));
+  };
+  const reset = () => { setRun(false); setLeft(TOTAL); counted.current = 0; setEnded(false); setMade(null); };
+  const another = () => { reset(); setGoal(""); setShowEnd(false); };
   useEffect(() => {
     if (!run) return;
     const t = setInterval(() => setLeft((l) => {
       const n = Math.max(0, l - 1);
       const mins = Math.floor((TOTAL - n) / 60);
       if (mins > counted.current) { const d = mins - counted.current; counted.current = mins; set((x) => patchDay(x, { focusMin: dayLog(x).focusMin + d })); }
-      if (n === 0) setRun(false);
+      if (n === 0) { setRun(false); setEnded(true); setShowEnd(true); confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } }); }
       return n;
     }), 1000);
     return () => clearInterval(t);
@@ -64,6 +78,10 @@ function Sprint({ s, set }: { s: ImpactState; set: Set }) {
   return (
     <Card>
       <Label>25‑min focus sprint</Label>
+      <div className="mb-4 rounded-2xl border border-border bg-secondary/40 p-3">
+        <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-primary"><Target className="h-3.5 w-3.5" /> Sprint goal</p>
+        <input className={inputCls} value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="What will you finish in these 25 minutes?" />
+      </div>
       <div className="flex flex-col items-center">
         <div className="relative h-56 w-56">
           <svg viewBox="0 0 200 200" className="h-full w-full -rotate-90">
@@ -78,7 +96,7 @@ function Sprint({ s, set }: { s: ImpactState; set: Set }) {
         </div>
         <div className="mt-3 flex gap-2">
           <Tap onClick={() => setRun(!run)}>{run ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}{run ? "Pause" : "Start"}</Tap>
-          <Tap v="ghost" onClick={() => { setRun(false); setLeft(TOTAL); counted.current = 0; }}><RotateCcw className="h-4 w-4" /></Tap>
+          <Tap v="ghost" onClick={reset}><RotateCcw className="h-4 w-4" /></Tap>
         </div>
       </div>
       <div className="mt-5">
@@ -95,6 +113,45 @@ function Sprint({ s, set }: { s: ImpactState; set: Set }) {
           })}
         </div>
       </div>
+      <div className="mt-4">
+        <p className="mb-2 text-xs text-muted-foreground">Just remembered something? Park it here and keep focusing</p>
+        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (!note.trim()) return; setNotes((l) => [...l, { id: uid(), text: note.trim() }]); setNote(""); }}>
+          <input className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Reply to Sara's email" />
+          <Tap type="submit" className="px-3" aria-label="Park task"><Plus className="h-4 w-4" /></Tap>
+        </form>
+        <ul className="mt-2 space-y-1.5">
+          {notes.map((n) => (
+            <li key={n.id} className="flex items-center gap-2 rounded-xl bg-secondary/60 px-3 py-2 text-sm">
+              <span className="flex-1">{n.text}</span>
+              {ended && <button className="text-xs font-semibold text-accent" onClick={() => addToTodo([n])}>Add to to-do</button>}
+              <button aria-label="Remove" onClick={() => setNotes((l) => l.filter((y) => y.id !== n.id))}><X className="h-4 w-4 text-muted-foreground" /></button>
+            </li>
+          ))}
+        </ul>
+        {ended && notes.length > 0 && <Tap v="lime" className="mt-2 w-full" onClick={() => addToTodo(notes)}><ListPlus className="h-4 w-4" /> Add all to to-do</Tap>}
+      </div>
+      <AnimatePresence>
+        {showEnd && (
+          <motion.div className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-4 backdrop-blur" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.div className="glass w-full max-w-sm rounded-3xl p-6 text-center" initial={{ scale: 0.85, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9 }}>
+              <p className="text-4xl">🎉</p>
+              <h3 className="mt-2 text-2xl font-extrabold">Sprint complete!</h3>
+              <p className="mt-1 text-sm text-muted-foreground">25 minutes of real focus. That's how big things get built.</p>
+              {goal && <p className="mt-3 rounded-xl bg-secondary/60 px-3 py-2 text-sm">"{goal}"</p>}
+              <p className="mt-4 text-sm font-semibold">Did you make it?</p>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                {["Crushed it! 🚀", "Made progress 💪"].map((m) => <Tap key={m} v={made === m ? "lime" : "soft"} className="text-xs" onClick={() => setMade(m)}>{m}</Tap>)}
+              </div>
+              {made && <p className="mt-2 text-xs text-accent">{made.startsWith("Crushed") ? "Amazing — you showed up and delivered!" : "Every step counts. Keep the momentum!"}</p>}
+              {notes.length > 0 && <Tap v="ghost" className="mt-3 w-full text-xs" onClick={() => addToTodo(notes)}><ListPlus className="h-4 w-4" /> Add {notes.length} parked task{notes.length > 1 ? "s" : ""} to to-do</Tap>}
+              <div className="mt-4 flex gap-2">
+                <Tap className="flex-1" onClick={another}>Go for another sprint</Tap>
+                <Tap v="ghost" onClick={() => setShowEnd(false)}>Done</Tap>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </Card>
   );
 }
