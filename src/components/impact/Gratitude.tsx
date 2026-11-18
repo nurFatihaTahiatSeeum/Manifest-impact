@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ImagePlus, Plus, Trash2, X, Heart } from "lucide-react";
+import { ImagePlus, Plus, Trash2, X, Heart, Pencil } from "lucide-react";
 import { Card, Label, Tap, inputCls } from "./ui";
 import { type Gratitude, type ImpactState, today, uid } from "@/lib/impact-store";
-import { journalEntries, shrinkPhoto, type JournalKind } from "@/lib/journal";
+import { editGratitude, journalEntries, shrinkPhoto, type JournalKind } from "@/lib/journal";
 
 type Set = (f: (s: ImpactState) => ImpactState) => void;
 
@@ -43,6 +43,7 @@ function Entry({ g, onOpen }: { g: Gratitude; onOpen: () => void }) {
 
 export function GratitudeJournal({ s, set, journal = "daily" }: { s: ImpactState; set: Set; journal?: JournalKind }) {
   const [writing, setWriting] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState(""); const [text, setText] = useState("");
   const [photos, setPhotos] = useState<string[]>([]); const [theme, setTheme] = useState(0);
   const [open, setOpen] = useState<Gratitude | null>(null);
@@ -65,21 +66,33 @@ export function GratitudeJournal({ s, set, journal = "daily" }: { s: ImpactState
     } catch (e) { setError(e instanceof Error ? e.message : "Couldn't add that picture."); }
     finally { setUploading(false); }
   };
+  const resetDraft = () => {
+    setTitle(""); setText(""); setPhotos([]); setTheme(0); setError(""); setEditingId(null); setWriting(false);
+  };
+  const edit = (entry: Gratitude) => {
+    setEditingId(entry.id); setTitle(entry.title ?? ""); setText(entry.text);
+    setPhotos(pics(entry)); setTheme(entry.theme ?? 0); setError(""); setOpen(null); setWriting(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
   const save = () => {
     if (!text.trim()) return;
-    set((x) => ({ ...x, gratitude: [{ id: uid(), title: title.trim() || undefined, text: text.trim(), photos, theme, date: today(), journal }, ...x.gratitude] }));
-    setTitle(""); setText(""); setPhotos([]); setWriting(false);
+    const draft = { title: title.trim() || undefined, text: text.trim(), photos, theme };
+    set((x) => ({ ...x, gratitude: editingId
+      ? editGratitude(x.gratitude, editingId, draft)
+      : [{ ...draft, id: uid(), date: today(), journal }, ...x.gratitude] }));
+    resetDraft();
   };
 
   return (
     <div className="space-y-4">
       <div className="flex items-end justify-between pt-4">
         <div><p className="font-mono text-xs text-muted-foreground">{entries.length} {entries.length === 1 ? "memory" : "memories"}</p><h3 className="text-2xl font-extrabold">{journal === "daily" ? "Little wins" : "Beautiful life"}</h3></div>
-        <Tap onClick={() => setWriting(!writing)}><Plus className="h-4 w-4" /> Entry</Tap>
+        <Tap disabled={uploading} onClick={() => { resetDraft(); if (!writing) setWriting(true); }}>{writing ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}{writing ? "Cancel" : "Entry"}</Tap>
       </div>
 
       {writing && (
         <Card className="space-y-3">
+          {editingId && <h4 className="font-semibold">Edit memory</h4>}
           <input aria-label="Entry title" className={inputCls} placeholder="Title (e.g. Coffee with Mum)" value={title} onChange={(e) => setTitle(e.target.value)} />
           <textarea aria-label="Entry story" className={inputCls} rows={5} placeholder="What happened? Why are you grateful for it?" value={text} onChange={(e) => setText(e.target.value)} />
           <div className="flex flex-wrap gap-2">
@@ -103,7 +116,7 @@ export function GratitudeJournal({ s, set, journal = "daily" }: { s: ImpactState
             ))}
           </div>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-          <Tap className="w-full" disabled={!text.trim() || uploading} onClick={save}>{uploading ? "Adding pictures…" : "Save to journal"}</Tap>
+          <Tap className="w-full" disabled={!text.trim() || uploading} onClick={save}>{uploading ? "Adding pictures…" : editingId ? "Save changes" : "Save to journal"}</Tap>
         </Card>
       )}
 
@@ -129,7 +142,10 @@ export function GratitudeJournal({ s, set, journal = "daily" }: { s: ImpactState
                   <h2 className="mt-1 break-words text-3xl font-extrabold leading-tight">{open.title || "A good moment"}</h2>
                   <p className="mt-4 whitespace-pre-wrap break-words leading-relaxed opacity-90">{open.text}</p>
                   {p.length > 1 && <div className="mt-5 grid grid-cols-2 gap-2">{p.slice(1).map((x, i) => <img key={i} src={x} alt="" className="aspect-square w-full rounded-2xl object-cover" />)}</div>}
-                  <Tap v="ghost" onClick={() => { if (!window.confirm("Delete this memory?")) return; set((x) => ({ ...x, gratitude: x.gratitude.filter((y) => y.id !== open.id) })); setOpen(null); }} className="mt-6 text-xs opacity-70"><Trash2 className="h-3.5 w-3.5" /> Delete entry</Tap>
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
+                    <Tap v="soft" disabled={uploading} onClick={() => edit(open)}><Pencil className="h-4 w-4" /> Edit entry</Tap>
+                    <Tap v="ghost" onClick={() => { if (!window.confirm("Delete this memory?")) return; set((x) => ({ ...x, gratitude: x.gratitude.filter((y) => y.id !== open.id) })); setOpen(null); }} className="text-xs opacity-70"><Trash2 className="h-3.5 w-3.5" /> Delete entry</Tap>
+                  </div>
                 </div>
               </motion.article>
             </motion.div>
