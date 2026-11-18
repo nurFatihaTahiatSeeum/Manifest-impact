@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Home as HomeI, Sunrise, Target, Moon, BarChart3, Settings, Crown } from "lucide-react";
+import { Home as HomeI, Sunrise, Target, Heart, Moon, BarChart3, Settings, Crown } from "lucide-react";
 import { useImpact, isNightHour } from "@/lib/impact-store";
 import { Home } from "@/components/impact/Home";
 import { Routine } from "@/components/impact/Routine";
 import { Vision } from "@/components/impact/Vision";
+import { GratitudeSpace } from "@/components/impact/Gratitude";
+import { Tap } from "@/components/impact/ui";
 import { Unwind } from "@/components/impact/Unwind";
 import { Insights } from "@/components/impact/Insights";
 import { useCloudSync, signInWithGoogle } from "@/lib/cloud-sync";
@@ -29,6 +31,7 @@ const TABS = [
   { id: "home", label: "Home", Icon: HomeI },
   { id: "routine", label: "Routine", Icon: Sunrise },
   { id: "vision", label: "Vision", Icon: Target },
+  { id: "gratitude", label: "Gratitude", Icon: Heart },
   { id: "unwind", label: "Unwind", Icon: Moon },
   { id: "insights", label: "Insights", Icon: BarChart3 },
 ] as const;
@@ -78,6 +81,7 @@ function App() {
               {tab === "home" && <Home s={s} set={set} name={displayName} />}
               {tab === "routine" && <Routine s={s} set={set} />}
               {tab === "vision" && <Vision s={s} set={set} />}
+              {tab === "gratitude" && <GratitudeSpace s={s} set={set} />}
               {tab === "unwind" && <Unwind s={s} set={set} />}
               {tab === "insights" && <Insights s={s} onPro={() => setPro(true)} />}
             </motion.main>
@@ -87,11 +91,11 @@ function App() {
 
       <nav className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-[calc(100%-2rem)] max-w-md justify-between rounded-full border border-border bg-popover/85 p-1.5 backdrop-blur-xl">
         {TABS.map(({ id, label, Icon }) => (
-          <motion.button key={id} whileTap={{ scale: 0.88 }} onClick={() => setTab(id)} className="relative flex flex-1 flex-col items-center gap-0.5 rounded-full py-2 text-[10px] font-semibold">
+          <Tap v="ghost" key={id} aria-current={tab === id ? "page" : undefined} onClick={() => setTab(id)} className="relative min-w-0 flex-1 flex-col gap-0.5 rounded-full border-0 px-0 py-2 text-[9px] font-semibold">
             {tab === id && <motion.span layoutId="pill" className="absolute inset-0 rounded-full bg-ember" transition={{ type: "spring", stiffness: 400, damping: 30 }} />}
             <Icon className={`relative h-5 w-5 ${tab === id ? "text-primary-foreground" : "text-muted-foreground"}`} />
             <span className={`relative ${tab === id ? "text-primary-foreground" : "text-muted-foreground"}`}>{label}</span>
-          </motion.button>
+          </Tap>
         ))}
       </nav>
 

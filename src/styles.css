@@ -8,6 +8,7 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "@xyflow/react/dist/style.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -155,3 +156,23 @@
   color: transparent;
 }
 body { font-family: var(--font-sans); transition: background-color .6s; -webkit-tap-highlight-color: transparent; }
+
+.vision-canvas .react-flow {
+  --xy-background-color: var(--background);
+  --xy-background-pattern-dots-color: var(--border);
+  --xy-edge-stroke: var(--sky);
+  --xy-edge-stroke-selected: var(--primary);
+  --xy-handle-background-color: var(--foreground);
+  --xy-handle-border-color: var(--background);
+  --xy-controls-button-background-color: var(--popover);
+  --xy-controls-button-background-color-hover: var(--secondary);
+  --xy-controls-button-color: var(--foreground);
+  --xy-controls-button-border-color: var(--border);
+  --xy-node-boxshadow-hover: none;
+  --xy-node-boxshadow-selected: none;
+}
+.vision-canvas .react-flow__handle { width: 10px; height: 10px; }
+.vision-canvas .react-flow__edge-path { stroke-width: 2; }
+@media (prefers-reduced-motion: reduce) {
+  .vision-canvas * { animation: none; transition: none; }
+}

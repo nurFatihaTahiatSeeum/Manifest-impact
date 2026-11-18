@@ -4,7 +4,9 @@ export type Task = { id: string; text: string; stars: 1 | 2 | 3; done: boolean; 
 export type Meal = { id: string; name: string; kcal: number; p: number; c: number; f: number; date: string };
 export type Goal = { id: string; title: string; area: string; scene: string; next: string; milestones: { t: string; done: boolean }[] };
 export type DayLog = { mood?: number; moodLabel?: string; routine?: boolean; focusMin: number; tasksDone: number; distractions: string[] };
-export type Gratitude = { id: string; text: string; photo?: string | undefined; date: string; title?: string | undefined; photos?: string[] | undefined; theme?: number | undefined };
+export type Gratitude = { id: string; text: string; photo?: string | undefined; date: string; title?: string | undefined; photos?: string[] | undefined; theme?: number | undefined; journal?: "daily" | "life" };
+export type VisionTile = { id: string; position: { x: number; y: number }; data: { title: string; text: string; photo?: string; tone: "primary" | "accent" | "sky" | "coral" } };
+export type VisionBoardState = { nodes: VisionTile[]; edges: { id: string; source: string; target: string }[] };
 
 export type ImpactState = {
   name: string;
@@ -13,6 +15,7 @@ export type ImpactState = {
   meals: Meal[];
   goals: Goal[];
   gratitude: Gratitude[];
+  visionBoard?: VisionBoardState;
   days: Record<string, DayLog>;
   reflection: Record<string, string>;
   pro: boolean;
@@ -63,15 +66,18 @@ function load(): ImpactState {
   }
   // Roll over: new day resets priority; pending tasks move to today.
   const t = today();
-  if (mem!.priority.date !== t) mem!.priority = { text: "", done: false, date: t };
-  mem!.tasks = mem!.tasks.filter((x) => !(x.done && x.date !== t)).map((x) => (x.done ? x : { ...x, date: t }));
-  return mem!;
+  const state = mem ?? initial();
+  if (state.priority.date !== t) state.priority = { text: "", done: false, date: t };
+  state.tasks = state.tasks.filter((x) => !(x.done && x.date !== t)).map((x) => (x.done ? x : { ...x, date: t }));
+  mem = state;
+  return state;
 }
 
 export function setImpact(fn: (s: ImpactState) => ImpactState) {
   mem = fn(load());
   localStorage.setItem(KEY, JSON.stringify(mem));
-  subs.forEach((s) => s(mem!));
+  const state = mem;
+  subs.forEach((s) => s(state));
 }
 
 export function getImpact() { return load(); }

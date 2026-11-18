@@ -34,4 +34,6 @@ use the editor.
 - Optional Google sign-in + Pro-only sync via src/lib/cloud-sync.ts: whole state stored as jsonb in public.user_state (one row per user, RLS own-row); merge on sign-in, debounced upsert on change.
 - Pro license keys are validated client-side by SHA-256 hash list in src/lib/license.ts — matches the prototype spec.
 - Offline/PWA: vite-plugin-pwa generateSW, registered only via src/lib/pwa.ts (guards dev/preview) — preview must never run a SW.
+- Gratitude journals filter the original collection by an optional discriminator; absent values resolve to the daily journal to preserve legacy entries.
+- Vision uses a lazily loaded client-only React Flow canvas; persist plain node positions, content, and edges in ImpactState so boards share the existing offline, backup, and sync paths.
 <!-- AGENT-MEMORY:END -->
