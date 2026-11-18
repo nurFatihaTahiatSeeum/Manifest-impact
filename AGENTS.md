@@ -35,5 +35,6 @@ use the editor.
 - Pro license keys are validated client-side by SHA-256 hash list in src/lib/license.ts — matches the prototype spec.
 - Offline/PWA: vite-plugin-pwa generateSW, registered only via src/lib/pwa.ts (guards dev/preview) — preview must never run a SW.
 - Gratitude journals filter the original collection by an optional discriminator; absent values resolve to the daily journal to preserve legacy entries. Edits update entries by ID via the shared journal helper, preserving original dates and journal membership.
-- Vision uses a lazily loaded client-only React Flow canvas; persist plain node positions, content, and edges in ImpactState so boards share the existing offline, backup, and sync paths.
+- Vision uses a lazily loaded client-only React Flow canvas; persist plain node positions, content, edges, and freehand points in ImpactState so boards share offline, backup, and sync paths. Perfect Freehand renders points inside ViewportPortal so ink follows pan and zoom; runtime card callbacks never enter saved state.
+- Keep one adaptive app with a desktop sidebar and wide section grids above 1024px, and compact bottom navigation below it, so both form factors share saved data and offline behavior.
 <!-- AGENT-MEMORY:END -->

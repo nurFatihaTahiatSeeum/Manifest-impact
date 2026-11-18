@@ -6,7 +6,8 @@ export type Goal = { id: string; title: string; area: string; scene: string; nex
 export type DayLog = { mood?: number; moodLabel?: string; routine?: boolean; focusMin: number; tasksDone: number; distractions: string[] };
 export type Gratitude = { id: string; text: string; photo?: string | undefined; date: string; title?: string | undefined; photos?: string[] | undefined; theme?: number | undefined; journal?: "daily" | "life" };
 export type VisionTile = { id: string; position: { x: number; y: number }; data: { title: string; text: string; photo?: string; tone: "primary" | "accent" | "sky" | "coral" } };
-export type VisionBoardState = { nodes: VisionTile[]; edges: { id: string; source: string; target: string }[] };
+export type VisionStroke = { id: string; points: number[][]; tone: "primary" | "sky" | "coral" };
+export type VisionBoardState = { nodes: VisionTile[]; edges: { id: string; source: string; target: string }[]; strokes?: VisionStroke[] };
 
 export type ImpactState = {
   name: string;

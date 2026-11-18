@@ -171,8 +171,36 @@ body { font-family: var(--font-sans); transition: background-color .6s; -webkit-
   --xy-node-boxshadow-hover: none;
   --xy-node-boxshadow-selected: none;
 }
-.vision-canvas .react-flow__handle { width: 10px; height: 10px; }
+.vision-canvas .react-flow__handle { width: 18px; height: 18px; }
 .vision-canvas .react-flow__edge-path { stroke-width: 2; }
+.vision-canvas { height: 560px; }
+.vision-ink { pointer-events: none; overflow: visible; }
+.ink-primary { fill: var(--primary); }
+.ink-sky { fill: var(--sky); }
+.ink-coral { fill: var(--coral); }
+.draw-surface { touch-action: none; cursor: crosshair; }
+.desktop-sidebar { position: fixed; inset: 0 auto 0 0; width: 224px; flex-direction: column; padding: 32px 22px; background: var(--background); border-right: 1px solid var(--border); }
+@media (min-width: 1024px) {
+  .app-content { margin-left: 224px; }
+  .app-content > main { max-width: 1440px; margin-left: auto; margin-right: auto; }
+  .section-home > div, .section-insights > div, .section-unwind > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+  .section-home > div > *, .section-insights > div > *, .section-unwind > div > * { margin: 0; min-width: 0; }
+  .section-home header, .section-home > div > div:nth-child(2), .section-home > div > div:nth-child(5), .section-insights > div > div:first-child, .section-unwind > div > div:first-child { grid-column: 1 / -1; }
+  .section-home header h1 { font-size: 40px; line-height: 1.3; }
+  .section-home header h1 br { display: none; }
+  .section-home header h1 span { margin-left: 12px; }
+  .section-routine > div { max-width: 960px; margin: 0 auto; }
+  .section-routine > div > .glass { padding: 32px; }
+  .section-routine .glass > .flex.flex-col.items-center { min-height: 300px; }
+  .section-vision [role="tablist"], .section-gratitude [role="tablist"] { max-width: 460px; }
+  .section-vision > div > div:last-child:not([role="tablist"]) { min-width: 0; }
+  .vision-canvas { height: max(600px, calc(100dvh - 270px)); }
+  .section-vision > div > .glass { max-width: 640px; }
+  .section-vision > div > .glass:has(h3) { display: inline-block; width: calc(50% - 12px); vertical-align: top; margin-right: 12px; }
+  .section-gratitude [role="tabpanel"] > div > .glass { max-width: 700px; }
+}
+@media (max-width: 767px) { .vision-canvas { height: max(440px, calc(100dvh - 290px)); } }
+body { letter-spacing: 0; }
 @media (prefers-reduced-motion: reduce) {
   .vision-canvas * { animation: none; transition: none; }
 }

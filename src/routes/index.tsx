@@ -55,18 +55,29 @@ function App() {
 
   return (
     <div className="min-h-screen bg-glow">
-      <div className="mx-auto max-w-md px-4 pb-32 pt-4">
+      <aside className="desktop-sidebar hidden lg:flex">
+        <span className="text-3xl font-extrabold">Imp<span className="text-ember">Act</span></span>
+        <nav aria-label="Desktop navigation" className="mt-12 flex flex-col gap-2">
+          {TABS.map(({ id, label, Icon }) => <Tap key={id} v={tab === id ? "lime" : "ghost"} aria-current={tab === id ? "page" : undefined} onClick={() => setTab(id)} className="justify-start rounded-lg border-0 px-4 py-3"><Icon className="h-5 w-5" />{label}</Tap>)}
+        </nav>
+        <div className="mt-auto border-t border-border pt-5">
+          <p className="break-words font-semibold">{displayName || "Your space"}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{s?.pro ? "ImpAct Pro" : "ImpAct Free"}</p>
+        </div>
+      </aside>
+      <div className="app-content mx-auto max-w-md px-4 pb-32 pt-4 lg:max-w-none lg:px-10 lg:pb-10 lg:pt-7">
         <div className="mb-2 flex items-center justify-between">
-          <span className="text-lg font-extrabold tracking-tight">Imp<span className="text-ember">Act</span></span>
+          <span className="text-lg font-extrabold lg:hidden">Imp<span className="text-ember">Act</span></span>
+          <p className="hidden font-mono text-xs text-muted-foreground lg:block">{TABS.find((item) => item.id === tab)?.label} / {new Date().toLocaleDateString(undefined, { month: "long", day: "numeric" })}</p>
           <div className="flex gap-2">
             {s && !s.pro && (
-              <button onClick={() => setPro(true)} className="flex items-center gap-1 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold text-primary"><Crown className="h-3.5 w-3.5" /> Pro</button>
+              <Tap v="soft" onClick={() => setPro(true)} className="px-3 py-1.5 text-xs text-primary"><Crown className="h-3.5 w-3.5" /> Pro</Tap>
             )}
-            <button aria-label="Settings" onClick={() => setSettings(true)} className="rounded-full bg-secondary p-2"><Settings className="h-4 w-4" /></button>
+            <Tap v="soft" aria-label="Settings" title="Settings" onClick={() => setSettings(true)} className="p-2"><Settings className="h-4 w-4" /></Tap>
           </div>
         </div>
         {s && ready && !user && !skip ? (
-          <div className="glass mt-16 space-y-5 p-8 text-center">
+          <div className="mx-auto mt-16 max-w-md space-y-5 p-8 text-center">
             <h1 className="text-3xl font-extrabold tracking-tight">Welcome to Imp<span className="text-ember">Act</span></h1>
             <p className="text-muted-foreground">Sign in to personalise your day and keep your progress safe across devices.</p>
             <button onClick={() => signInWithGoogle().catch((e) => setErr(String(e?.message ?? e)))} className="w-full rounded-full bg-ember py-3 font-semibold text-primary-foreground shadow-glow">Continue with Google</button>
@@ -77,7 +88,7 @@ function App() {
           <div className="glass mt-10 h-40 animate-pulse" />
         ) : (
           <AnimatePresence mode="wait">
-            <motion.main key={tab} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }}>
+            <motion.main className={`section-${tab} lg:mt-8`} key={tab} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }}>
               {tab === "home" && <Home s={s} set={set} name={displayName} />}
               {tab === "routine" && <Routine s={s} set={set} />}
               {tab === "vision" && <Vision s={s} set={set} />}
@@ -89,7 +100,7 @@ function App() {
         )}
       </div>
 
-      <nav className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-[calc(100%-2rem)] max-w-md justify-between rounded-full border border-border bg-popover/85 p-1.5 backdrop-blur-xl">
+      <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-[calc(100%-2rem)] max-w-md justify-between rounded-full border border-border bg-popover/85 p-1.5 backdrop-blur-xl lg:hidden">
         {TABS.map(({ id, label, Icon }) => (
           <Tap v="ghost" key={id} aria-current={tab === id ? "page" : undefined} onClick={() => setTab(id)} className="relative min-w-0 flex-1 flex-col gap-0.5 rounded-full border-0 px-0 py-2 text-[9px] font-semibold">
             {tab === id && <motion.span layoutId="pill" className="absolute inset-0 rounded-full bg-ember" transition={{ type: "spring", stiffness: 400, damping: 30 }} />}

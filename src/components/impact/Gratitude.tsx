@@ -120,7 +120,7 @@ export function GratitudeJournal({ s, set, journal = "daily" }: { s: ImpactState
         </Card>
       )}
 
-      <div className="space-y-4">
+      <div className="journal-grid grid items-start gap-4 lg:grid-cols-2 xl:grid-cols-3">
         {entries.map((g) => <Entry key={g.id} g={g} onOpen={() => setOpen(g)} />)}
         {!entries.length && !writing && <p className="py-12 text-center text-sm text-muted-foreground">{journal === "daily" ? "One small good thing is enough." : "The people, places and moments you treasure."}</p>}
       </div>
