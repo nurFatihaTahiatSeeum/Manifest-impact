@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 export type Task = { id: string; text: string; stars: 1 | 2 | 3; done: boolean; date: string };
 export type Meal = { id: string; name: string; kcal: number; p: number; c: number; f: number; date: string };
-export type Goal = { id: string; title: string; area: string; scene: string; next: string; milestones: { t: string; done: boolean }[] };
+export type Goal = { id: string; title: string; area: string; scene: string; next: string; milestones: { t: string; done: boolean; deadline?: string }[] };
 export type DayLog = { mood?: number; moodLabel?: string; routine?: boolean; focusMin: number; tasksDone: number; distractions: string[] };
 export type Gratitude = { id: string; text: string; photo?: string | undefined; date: string; title?: string | undefined; photos?: string[] | undefined; theme?: number | undefined; journal?: "daily" | "life" };
 export type VisionTile = { id: string; position: { x: number; y: number }; data: { title: string; text: string; photo?: string; tone: "primary" | "accent" | "sky" | "coral" } };
