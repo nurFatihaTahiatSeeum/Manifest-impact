@@ -156,13 +156,41 @@ export function GratitudeJournal({ s, set, journal = "daily" }: { s: ImpactState
   );
 }
 
+function StoryJournal({ s, set }: { s: ImpactState; set: Set }) {
+  const [title, setTitle] = useState(""); const [text, setText] = useState(""); const [editId, setEditId] = useState<string | null>(null);
+  const stories = s.stories ?? [];
+  const save = () => {
+    if (!text.trim()) return;
+    const draft = { title: title.trim() || "My story", text: text.trim() };
+    set((x) => ({ ...x, stories: editId ? (x.stories ?? []).map((st) => st.id === editId ? { ...st, ...draft } : st) : [{ id: uid(), date: today(), ...draft }, ...(x.stories ?? [])] }));
+    setTitle(""); setText(""); setEditId(null);
+  };
+  return <div className="space-y-4">
+    <Card className="space-y-3">
+      <h3 className="text-2xl font-extrabold">{editId ? "Edit your story" : "Write your story"}</h3>
+      <p className="text-sm text-muted-foreground">Write it once — listen to it in Unwind tonight.</p>
+      <input aria-label="Story title" className={inputCls} placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} />
+      <textarea aria-label="Story text" className={inputCls} rows={8} placeholder="Once upon a time, I decided…" value={text} onChange={(e) => setText(e.target.value)} />
+      <div className="flex gap-2"><Tap className="flex-1" disabled={!text.trim()} onClick={save}>{editId ? "Save changes" : "Save story"}</Tap>{editId && <Tap v="ghost" onClick={() => { setEditId(null); setTitle(""); setText(""); }}>Cancel</Tap>}</div>
+    </Card>
+    <div className="journal-grid grid items-start gap-4 lg:grid-cols-2">
+      {stories.map((st) => <Card key={st.id}>
+        <p className="font-mono text-[11px] text-muted-foreground">{st.date}</p>
+        <h4 className="mt-1 text-lg font-bold">{st.title}</h4>
+        <p className="mt-2 line-clamp-4 whitespace-pre-wrap text-sm text-muted-foreground">{st.text}</p>
+        <div className="mt-3 flex gap-2"><Tap v="soft" className="text-xs" onClick={() => { setEditId(st.id); setTitle(st.title); setText(st.text); window.scrollTo({ top: 0, behavior: "smooth" }); }}><Pencil className="h-3.5 w-3.5" /> Edit</Tap><Tap v="ghost" className="text-xs" onClick={() => set((x) => ({ ...x, stories: (x.stories ?? []).filter((y) => y.id !== st.id) }))}>Delete</Tap></div>
+      </Card>)}
+    </div>
+  </div>;
+}
+
 export function GratitudeSpace({ s, set }: { s: ImpactState; set: Set }) {
-  const [journal, setJournal] = useState<JournalKind>("daily");
+  const [journal, setJournal] = useState<JournalKind | "story">("daily");
   return <div className="space-y-4">
     <header className="pt-2"><p className="font-mono text-xs text-muted-foreground">The good in your everyday</p><h2 className="mt-1 text-3xl font-extrabold">Gratitude</h2></header>
     <div role="tablist" aria-label="Gratitude journals" className="flex gap-1 rounded-full border border-border bg-secondary/50 p-1">
-      {([ ["daily", "Daily gratitudes"], ["life", "Beautiful life"] ] as const).map(([id, label]) => <Tap key={id} role="tab" aria-selected={journal === id} v={journal === id ? "lime" : "soft"} className="flex-1 px-2 text-xs" onClick={() => setJournal(id)}>{label}</Tap>)}
+      {([ ["daily", "Daily gratitudes"], ["life", "Beautiful life"], ["story", "Write your story"] ] as const).map(([id, label]) => <Tap key={id} role="tab" aria-selected={journal === id} v={journal === id ? "lime" : "soft"} className="flex-1 px-2 text-xs" onClick={() => setJournal(id)}>{label}</Tap>)}
     </div>
-    <div role="tabpanel"><GratitudeJournal key={journal} s={s} set={set} journal={journal} /></div>
+    <div role="tabpanel">{journal === "story" ? <StoryJournal s={s} set={set} /> : <GratitudeJournal key={journal} s={s} set={set} journal={journal} />}</div>
   </div>;
 }

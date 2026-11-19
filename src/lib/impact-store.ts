@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 
-export type Task = { id: string; text: string; stars: 1 | 2 | 3; done: boolean; date: string };
+export type Task = { id: string; text: string; stars: 1 | 2 | 3; done: boolean; date: string; unplanned?: boolean };
 export type Meal = { id: string; name: string; kcal: number; p: number; c: number; f: number; date: string };
 export type Goal = { id: string; title: string; area: string; scene: string; next: string; milestones: { t: string; done: boolean; deadline?: string }[] };
 export type DayLog = { mood?: number; moodLabel?: string; routine?: boolean; focusMin: number; tasksDone: number; distractions: string[] };
 export type Gratitude = { id: string; text: string; photo?: string | undefined; date: string; title?: string | undefined; photos?: string[] | undefined; theme?: number | undefined; journal?: "daily" | "life" };
-export type VisionTile = { id: string; position: { x: number; y: number }; data: { title: string; text: string; photo?: string; tone: "primary" | "accent" | "sky" | "coral" } };
+export type VisionTile = { id: string; position: { x: number; y: number }; data: { title: string; text: string; photo?: string; tone: "primary" | "accent" | "sky" | "coral"; doneBy?: string } };
+export type Story = { id: string; title: string; text: string; date: string };
 export type VisionStroke = { id: string; points: number[][]; tone: "primary" | "sky" | "coral" };
 export type VisionBoardState = { nodes: VisionTile[]; edges: { id: string; source: string; target: string }[]; strokes?: VisionStroke[] };
 
@@ -17,6 +18,7 @@ export type ImpactState = {
   goals: Goal[];
   gratitude: Gratitude[];
   visionBoard?: VisionBoardState;
+  stories?: Story[];
   days: Record<string, DayLog>;
   reflection: Record<string, string>;
   pro: boolean;
@@ -65,13 +67,25 @@ function load(): ImpactState {
   } catch {
     mem = initial();
   }
-  // Roll over: new day resets priority; pending tasks move to today.
-  const t = today();
-  const state = mem ?? initial();
-  if (state.priority.date !== t) state.priority = { text: "", done: false, date: t };
-  state.tasks = state.tasks.filter((x) => !(x.done && x.date !== t)).map((x) => (x.done ? x : { ...x, date: t }));
-  mem = state;
+  mem = rollover(mem ?? initial());
+  const state = mem;
   return state;
+}
+
+/** New day: reset priority, keep unfinished tasks "on hold" with their original date,
+ * and turn each past day's completed tasks into a dated "Little wins" Beautiful life entry. */
+export function rollover(state: ImpactState, t = today()): ImpactState {
+  const next = { ...state };
+  if (next.priority.date !== t) next.priority = { text: "", done: false, date: t };
+  const old = next.tasks.filter((x) => x.done && x.date < t);
+  if (old.length) {
+    const byDate = new Map<string, Task[]>();
+    old.forEach((x) => byDate.set(x.date, [...(byDate.get(x.date) ?? []), x]));
+    const wins: Gratitude[] = [...byDate].map(([date, items]) => ({ id: uid(), date, journal: "life", theme: 1, title: `Little wins · ${date}`, text: items.map((i) => `✓ ${i.text}`).join("\n") }));
+    next.gratitude = [...wins, ...next.gratitude];
+    next.tasks = next.tasks.filter((x) => !(x.done && x.date < t));
+  }
+  return next;
 }
 
 export function setImpact(fn: (s: ImpactState) => ImpactState) {

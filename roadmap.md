@@ -5,4 +5,5 @@
 - [x] Verify saved entries and board changes survive reload, including mobile layout.
 - [x] Tailor desktop workspace and mobile app layouts across all sections.
 - [x] Add compact, readable vision cards, tap-to-connect, and saved freehand drawing.
-- [x] Verify desktop/mobile interactions and persistence.
+- [x] Verify desktop/mobile interactions and persistence.- [x] Inspiration "will be done by" dates; Plan tab with On hold, Have done, bonus tasks, celebration.
+- [x] Vision Timeline (Gantt + Planner-style board); daily wins into Beautiful life; Write your story + Unwind playback.

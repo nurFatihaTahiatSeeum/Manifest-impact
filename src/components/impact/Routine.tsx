@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
 import { Star, Trash2, Play, Pause, RotateCcw, Plus, Target, X, ListPlus } from "lucide-react";
@@ -158,30 +158,73 @@ function Sprint({ s, set }: { s: ImpactState; set: Set }) {
 
 function Tasks({ s, set }: { s: ImpactState; set: Set }) {
   const [t, setT] = useState(""); const [stars, setStars] = useState<1 | 2 | 3>(2);
-  const list = [...s.tasks].sort((a, b) => Number(a.done) - Number(b.done) || b.stars - a.stars);
+  const [extra, setExtra] = useState(""); const [party, setParty] = useState(false);
+  const d = today();
+  const planned = s.tasks.filter((k) => k.date === d && !k.unplanned);
+  const todo = planned.filter((k) => !k.done).sort((a, b) => b.stars - a.stars);
+  const held = s.tasks.filter((k) => !k.done && k.date < d);
+  const done = s.tasks.filter((k) => k.done && k.date === d);
+  const pct = planned.length ? Math.round(((planned.length - todo.length) / planned.length) * 100) : 0;
+  const toggle = (id: string) => {
+    const k = s.tasks.find((y) => y.id === id); if (!k) return;
+    const left = planned.filter((y) => !y.done && y.id !== id).length;
+    set((x) => patchDay({ ...x, tasks: x.tasks.map((y) => (y.id === id ? { ...y, done: !y.done, date: d } : y)) }, { tasksDone: Math.max(0, dayLog(x).tasksDone + (k.done ? -1 : 1)) }));
+    if (!k.done) {
+      confetti({ particleCount: 40, spread: 50, origin: { y: 0.7 } });
+      if (left === 0 && planned.some((y) => y.id === id)) { setParty(true); confetti({ particleCount: 220, spread: 120, origin: { y: 0.5 } }); }
+    }
+  };
+  const del = (id: string) => set((x) => ({ ...x, tasks: x.tasks.filter((y) => y.id !== id) }));
+  const Row = ({ k, children }: { k: ImpactState["tasks"][number]; children?: ReactNode }) => (
+    <motion.li layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-3 rounded-xl bg-secondary/60 px-3 py-2.5">
+      <button aria-label={`toggle ${k.text}`} onClick={() => toggle(k.id)} className={`h-5 w-5 shrink-0 rounded-full border-2 ${k.done ? "border-accent bg-accent" : "border-muted-foreground"}`} />
+      <span className={`min-w-0 flex-1 break-words text-sm ${k.done ? "text-muted-foreground line-through" : ""}`}>{k.text}</span>
+      {children}
+      <span className="text-xs text-primary">{"★".repeat(k.stars)}</span>
+      <button aria-label={`delete ${k.text}`} onClick={() => del(k.id)}><Trash2 className="h-4 w-4 text-muted-foreground" /></button>
+    </motion.li>
+  );
   return (
-    <Card>
-      <Label>Task planner</Label>
-      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (!t.trim()) return; set((x) => ({ ...x, tasks: [...x.tasks, { id: uid(), text: t.trim(), stars, done: false, date: today() }] })); setT(""); }}>
-        <input className={inputCls} value={t} onChange={(e) => setT(e.target.value)} placeholder="Add a task…" />
-        <Tap type="submit" className="px-3"><Plus className="h-4 w-4" /></Tap>
-      </form>
-      <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">Significance:
-        {[1, 2, 3].map((n) => <button key={n} type="button" onClick={() => setStars(n as 1 | 2 | 3)}><Star className={`h-4 w-4 ${n <= stars ? "fill-primary text-primary" : ""}`} /></button>)}
-      </div>
-      <ul className="mt-3 space-y-2">
-        {list.map((k) => (
-          <motion.li layout key={k.id} className="flex items-center gap-3 rounded-xl bg-secondary/60 px-3 py-2.5">
-            <button aria-label="toggle" onClick={() => set((x) => patchDay({ ...x, tasks: x.tasks.map((y) => (y.id === k.id ? { ...y, done: !y.done } : y)) }, { tasksDone: Math.max(0, dayLog(x).tasksDone + (k.done ? -1 : 1)) }))}
-              className={`h-5 w-5 shrink-0 rounded-full border-2 ${k.done ? "border-accent bg-accent" : "border-muted-foreground"}`} />
-            <span className={`flex-1 text-sm ${k.done ? "text-muted-foreground line-through" : ""}`}>{k.text}</span>
-            <span className="text-xs text-primary">{"★".repeat(k.stars)}</span>
-            <button aria-label="delete" onClick={() => set((x) => ({ ...x, tasks: x.tasks.filter((y) => y.id !== k.id) }))}><Trash2 className="h-4 w-4 text-muted-foreground" /></button>
-          </motion.li>
-        ))}
-        {!list.length && <p className="text-sm text-muted-foreground">Unfinished tasks roll over to tomorrow automatically.</p>}
-      </ul>
-    </Card>
+    <div className="space-y-4">
+      <Card>
+        <div className="flex items-end justify-between"><Label>Today's plan</Label><span className="font-mono text-xs text-muted-foreground">{planned.length - todo.length}/{planned.length} done</span></div>
+        <div className="mb-4 h-2 overflow-hidden rounded-full bg-secondary"><motion.div className="h-full bg-ember" animate={{ width: `${pct}%` }} /></div>
+        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (!t.trim()) return; set((x) => ({ ...x, tasks: [...x.tasks, { id: uid(), text: t.trim(), stars, done: false, date: d }] })); setT(""); }}>
+          <input aria-label="New task" className={inputCls} value={t} onChange={(e) => setT(e.target.value)} placeholder="Add a task…" />
+          <Tap type="submit" aria-label="Add task" className="px-3"><Plus className="h-4 w-4" /></Tap>
+        </form>
+        <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">Significance:
+          {[1, 2, 3].map((n) => <button key={n} type="button" aria-label={`${n} stars`} onClick={() => setStars(n as 1 | 2 | 3)}><Star className={`h-4 w-4 ${n <= stars ? "fill-primary text-primary" : ""}`} /></button>)}
+        </div>
+        <ul className="mt-3 space-y-2">
+          {todo.map((k) => <Row key={k.id} k={k} />)}
+          {!todo.length && <p className="text-sm text-muted-foreground">{planned.length ? "Everything planned is done. Legend. 🏆" : "Plan your day — one task at a time."}</p>}
+        </ul>
+      </Card>
+      {held.length > 0 && <Card>
+        <Label>On hold · from earlier days</Label>
+        <ul className="space-y-2">{held.map((k) => <Row key={k.id} k={k}><Tap v="soft" className="shrink-0 px-2.5 py-1 text-xs" onClick={() => set((x) => ({ ...x, tasks: x.tasks.map((y) => y.id === k.id ? { ...y, date: d } : y) }))}><ListPlus className="h-3.5 w-3.5" /> Add to to-do</Tap></Row>)}</ul>
+      </Card>}
+      <Card>
+        <Label>Have done ✓</Label>
+        <ul className="space-y-2">
+          {done.map((k) => <Row key={k.id} k={k}>{k.unplanned && <span className="rounded-full bg-accent/15 px-2 py-0.5 font-mono text-[10px] text-accent">bonus</span>}</Row>)}
+          {!done.length && <p className="text-sm text-muted-foreground">Your wins land here. They become a Beautiful life memory at the end of the day.</p>}
+        </ul>
+        <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (!extra.trim()) return; set((x) => patchDay({ ...x, tasks: [...x.tasks, { id: uid(), text: extra.trim(), stars: 1, done: true, date: d, unplanned: true }] }, { tasksDone: dayLog(x).tasksDone + 1 })); setExtra(""); confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 } }); }}>
+          <input aria-label="Task completed without a plan" className={inputCls} value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="Tasks you completed without a plan…" />
+          <Tap type="submit" v="lime" aria-label="Add completed task" className="px-3"><Plus className="h-4 w-4" /></Tap>
+        </form>
+      </Card>
+      <AnimatePresence>{party && <motion.div role="dialog" aria-label="All tasks done" className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-6 backdrop-blur-md" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setParty(false)}>
+        <motion.div initial={{ scale: 0.7, rotate: -4 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 260, damping: 14 }} className="glass max-w-sm space-y-3 p-7 text-center" onClick={(e) => e.stopPropagation()}>
+          <p className="text-6xl">🏆</p>
+          <h3 className="text-2xl font-extrabold">Plan conquered!</h3>
+          <p className="text-muted-foreground">Every task you planned today is done. That's what showing up looks like.</p>
+          <Tap className="w-full" onClick={() => setParty(false)}>Keep the streak alive</Tap>
+        </motion.div>
+      </motion.div>}</AnimatePresence>
+    </div>
   );
 }
 

@@ -43,6 +43,10 @@ export function Unwind({ s, set }: { s: ImpactState; set: (f: (s: ImpactState) =
       </Card>
       <Card>
         <Label>Wind‑down reader</Label>
+        {(s.stories?.length ?? 0) > 0 && <select aria-label="Play your story" className={`${inputCls} mb-2`} defaultValue="" onChange={(e) => { const st = s.stories?.find((x) => x.id === e.target.value); setText(st ? `${st.title}. ${st.text}` : WIND); }}>
+          <option value="">Calm wind-down script</option>
+          {s.stories?.map((st) => <option key={st.id} value={st.id}>Your story: {st.title}</option>)}
+        </select>}
         <textarea className={inputCls} rows={3} value={text} onChange={(e) => setText(e.target.value)} />
         <div className="mt-3 flex items-center gap-3 text-xs">
           <span className="text-muted-foreground">Speed</span>

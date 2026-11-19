@@ -5,6 +5,7 @@ import { Plus, Trash2, ArrowRight, Pencil, X, CalendarDays } from "lucide-react"
 import { Card, Label, Tap, inputCls } from "./ui";
 import { type ImpactState, type Goal, uid } from "@/lib/impact-store";
 import { editVisionGoal } from "@/lib/vision-goals";
+import { GoalTimeline } from "./GoalTimeline";
 
 const VisionBoard = lazy(() => import("./VisionBoard").then((module) => ({ default: module.VisionBoard })));
 
@@ -14,7 +15,7 @@ export function Vision({ s, set }: { s: ImpactState; set: (f: (s: ImpactState) =
   const [open, setOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [milestones, setMilestones] = useState<Goal["milestones"]>([]);
-  const [view, setView] = useState<"board" | "goals">("board");
+  const [view, setView] = useState<"board" | "goals" | "timeline">("board");
   const [f, setF] = useState({ title: "", area: "Career", scene: "", next: "", ms: "" });
   const save = () => {
     if (!f.title.trim()) return;
@@ -30,9 +31,10 @@ export function Vision({ s, set }: { s: ImpactState; set: (f: (s: ImpactState) =
         {view === "goals" && <Tap onClick={() => { setEditId(null); setF({ title: "", area: "Career", scene: "", next: "", ms: "" }); setMilestones([{ t: "", done: false }]); setOpen(!open); }}>{open ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}{open ? "Cancel" : "Goal"}</Tap>}
       </div>
       <div role="tablist" aria-label="Vision views" className="flex gap-1 rounded-full border border-border bg-secondary/50 p-1">
-        {([ ["board", "Vision board"], ["goals", "90-day goals"] ] as const).map(([id, label]) => <Tap key={id} role="tab" aria-selected={view === id} v={view === id ? "lime" : "soft"} className="flex-1 text-xs" onClick={() => setView(id)}>{label}</Tap>)}
+        {([ ["board", "Vision board"], ["goals", "90-day goals"], ["timeline", "Timeline"] ] as const).map(([id, label]) => <Tap key={id} role="tab" aria-selected={view === id} v={view === id ? "lime" : "soft"} className="flex-1 text-xs" onClick={() => setView(id)}>{label}</Tap>)}
       </div>
       {view === "board" && <ClientOnly fallback={<div className="h-[560px] animate-pulse bg-secondary/30" />}><Suspense fallback={<div className="h-[560px] animate-pulse bg-secondary/30" />}><VisionBoard s={s} set={set} /></Suspense></ClientOnly>}
+      {view === "timeline" && <GoalTimeline s={s} set={set} />}
       {view === "goals" && <>
       {open && (
         <Card className="space-y-3">
