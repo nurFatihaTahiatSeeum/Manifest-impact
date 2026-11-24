@@ -22,6 +22,7 @@ export type ImpactState = {
   days: Record<string, DayLog>;
   reflection: Record<string, string>;
   pro: boolean;
+  kcalGoal?: number;
   forceNight: boolean | null;
   identity?: { text: string; source?: string | undefined; date: string };
 };

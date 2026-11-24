@@ -232,7 +232,7 @@ function Fuel({ s, set }: { s: ImpactState; set: Set }) {
   const [q, setQ] = useState(""); const [err, setErr] = useState("");
   const meals = s.meals.filter((m) => m.date === today());
   const tot = meals.reduce((a, m) => ({ kcal: a.kcal + m.kcal, p: a.p + m.p, c: a.c + m.c, f: a.f + m.f }), { kcal: 0, p: 0, c: 0, f: 0 });
-  const goals = { kcal: 2000, p: 75, c: 250, f: 65 };
+  const goals = { kcal: s.kcalGoal ?? 2000, p: 75, c: 250, f: 65 };
   return (
     <Card>
       <Label>Quick fuel</Label>
@@ -242,6 +242,9 @@ function Fuel({ s, set }: { s: ImpactState; set: Set }) {
       </form>
       {err && <p className="mt-2 text-xs text-coral">{err}</p>}
       <p className="mt-4 font-mono text-3xl font-semibold">{tot.kcal}<span className="text-sm text-muted-foreground"> / {goals.kcal} kcal</span></p>
+      <label className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">Daily calorie goal
+        <input type="number" min={800} max={6000} step={50} aria-label="Daily calorie goal" className={`${inputCls} w-28 py-1.5`} value={goals.kcal} onChange={(e) => { const n = Math.round(+e.target.value); if (n > 0) set((x) => ({ ...x, kcalGoal: n })); }} /> kcal
+      </label>
       <div className="mt-3 space-y-2">
         {([["Protein", "p", "bg-accent"], ["Carbs", "c", "bg-primary"], ["Fat", "f", "bg-coral"]] as const).map(([l, k, cls]) => (
           <div key={k}>
