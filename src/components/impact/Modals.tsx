@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { X, Crown, Download, Upload, Check } from "lucide-react";
+import { X, Crown, Download, Upload, Check, Bell } from "lucide-react";
+import { getPref, savePref, enableMotivation, showMotivation } from "@/lib/motivation";
 import { Label, Tap, inputCls } from "./ui";
 import { type ImpactState, setImpact } from "@/lib/impact-store";
 import { verifyLicense } from "@/lib/license";
@@ -64,9 +65,31 @@ export function SettingsDrawer({ open, onClose, s, onPro }: { open: boolean; onC
         <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-secondary px-4 py-2.5 text-sm font-semibold"><Upload className="h-4 w-4" /> Restore<input type="file" accept="application/json" hidden onChange={(e) => restore(e.target.files?.[0])} /></label>
       </div>
       {msg && <p className="mt-2 text-xs text-accent">{msg}</p>}
+      <MotivationSection />
       <SyncSection pro={s.pro} onPro={() => { onClose(); onPro(); }} />
       {!s.pro && <Tap className="mt-5 w-full" onClick={() => { onClose(); onPro(); }}><Crown className="h-4 w-4" /> Upgrade to Pro</Tap>}
     </Sheet>
+  );
+}
+
+function MotivationSection() {
+  const [p, setP] = useState(() => (typeof window === "undefined" ? { on: false, time: "08:00" } : getPref()));
+  const [note, setNote] = useState("");
+  const toggle = async () => {
+    if (p.on) { const n = { ...p, on: false }; savePref(n); setP(n); return; }
+    const r = await enableMotivation(p.time);
+    if (r === "ok") { setP({ ...getPref() }); setNote("You'll get a daily spark ✨"); void showMotivation(); }
+    else setNote(r === "denied" ? "Notifications are blocked. Allow them in your browser settings." : "This browser can't show notifications.");
+  };
+  return (
+    <div className="mt-5">
+      <Label>Daily motivation</Label>
+      <div className="flex items-center gap-2">
+        <Tap v={p.on ? "lime" : "soft"} onClick={toggle} className="shrink-0 whitespace-nowrap"><Bell className="h-4 w-4" /> {p.on ? "On" : "Turn on"}</Tap>
+        <input type="time" aria-label="Reminder time" className={`${inputCls} min-w-0 flex-1 [color-scheme:dark]`} value={p.time} onChange={(e) => { const n = { ...p, time: e.target.value }; savePref(n); setP(n); }} />
+      </div>
+      <p className="mt-1.5 text-xs text-muted-foreground">{note || "Shows on your lock screen while ImpAct is open or installed and running."}</p>
+    </div>
   );
 }
 
