@@ -86,7 +86,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "ImpAct — Your Calm Daily Operating System" },
       { name: "description", content: "Focus sprints, routines, goals and reflection for students and young professionals." },
-      { name: "theme-color", content: "#1a2236" },
+      { name: "theme-color", content: "#f8efe3" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "ImpAct" },
       { property: "og:type", content: "website" },

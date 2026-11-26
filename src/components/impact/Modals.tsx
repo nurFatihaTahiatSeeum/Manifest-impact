@@ -86,7 +86,7 @@ function MotivationSection() {
       <Label>Daily motivation</Label>
       <div className="flex items-center gap-2">
         <Tap v={p.on ? "lime" : "soft"} onClick={toggle} className="shrink-0 whitespace-nowrap"><Bell className="h-4 w-4" /> {p.on ? "On" : "Turn on"}</Tap>
-        <input type="time" aria-label="Reminder time" className={`${inputCls} min-w-0 flex-1 [color-scheme:dark]`} value={p.time} onChange={(e) => { const n = { ...p, time: e.target.value }; savePref(n); setP(n); }} />
+        <input type="time" aria-label="Reminder time" className={`${inputCls} min-w-0 flex-1`} value={p.time} onChange={(e) => { const n = { ...p, time: e.target.value }; savePref(n); setP(n); }} />
       </div>
       <p className="mt-1.5 text-xs text-muted-foreground">{note || "Shows on your lock screen while ImpAct is open or installed and running."}</p>
     </div>
