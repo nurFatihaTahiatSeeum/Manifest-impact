@@ -1,4 +1,5 @@
 # Requested updates
+- [x] Add saved Auto / Light / Dark appearance selection with automatic daytime and evening switching.
 - [x] Preserve existing gratitude and add Daily gratitudes / Beautiful life journal tabs.
 - [x] Add an editable visual board inside Vision.
 - [x] Review existing features and recommend Free versus Pro without changing access.

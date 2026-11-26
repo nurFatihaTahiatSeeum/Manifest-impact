@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Home as HomeI, Sunrise, Target, Heart, Moon, BarChart3, Settings, Crown } from "lucide-react";
-import { useImpact, isNightHour } from "@/lib/impact-store";
+import { Home as HomeI, Sunrise, Sun, Target, Heart, Moon, BarChart3, Settings, Crown, Clock } from "lucide-react";
+import { useImpact } from "@/lib/impact-store";
+import { resolveDarkTheme } from "@/lib/theme";
 import { Home } from "@/components/impact/Home";
 import { Routine } from "@/components/impact/Routine";
 import { Vision } from "@/components/impact/Vision";
@@ -47,10 +48,23 @@ function App() {
   const [err, setErr] = useState("");
   useEffect(() => { setSkip(localStorage.getItem("impact-skip-signin") === "1"); }, []);
   const displayName = s?.name || (user?.user_metadata?.["full_name"] as string | undefined)?.split(" ")[0] || (user?.user_metadata?.["name"] as string | undefined) || "";
-  const night = !!s && (s.forceNight ?? (tab === "unwind" || isNightHour()));
+  const [hour, setHour] = useState(12);
+  const night = resolveDarkTheme(s?.forceNight ?? null, hour);
 
   useEffect(() => {
-    document.body.classList.toggle("night", night);
+    const updateHour = () => setHour(new Date().getHours());
+    updateHour();
+    const timer = window.setInterval(updateHour, 60_000);
+    window.addEventListener("focus", updateHour);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", updateHour);
+    };
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("night", night);
+    document.documentElement.classList.toggle("dark", night);
   }, [night]);
 
   return (
@@ -70,6 +84,20 @@ function App() {
           <span className="text-lg font-extrabold lg:hidden">Imp<span className="text-ember">Act</span></span>
           <p className="hidden font-mono text-xs text-muted-foreground lg:block">{TABS.find((item) => item.id === tab)?.label} / {new Date().toLocaleDateString(undefined, { month: "long", day: "numeric" })}</p>
           <div className="flex gap-2">
+            {s && (
+              <div role="group" aria-label="Appearance" className="flex items-center gap-0.5 rounded-full border border-border bg-popover p-1">
+                {([
+                  { value: null, label: "Auto", Icon: Clock },
+                  { value: false, label: "Light", Icon: Sun },
+                  { value: true, label: "Dark", Icon: Moon },
+                ] as const).map(({ value, label, Icon }) => (
+                  <Tap key={label} v={s.forceNight === value ? "ember" : "ghost"} aria-label={`${label} theme`} aria-pressed={s.forceNight === value} title={label === "Auto" ? "Auto: light by day, dark from 7 pm to 5 am" : `${label} theme`} onClick={() => set((state) => ({ ...state, forceNight: value }))} className="h-9 min-w-9 gap-1 rounded-full border-0 px-2 py-0 text-xs">
+                    <Icon className="h-4 w-4" />
+                    <span className={label === "Auto" ? "" : "hidden sm:inline"}>{label}</span>
+                  </Tap>
+                ))}
+              </div>
+            )}
             {s && !s.pro && (
               <Tap v="soft" onClick={() => setPro(true)} className="px-3 py-1.5 text-xs text-primary"><Crown className="h-3.5 w-3.5" /> Pro</Tap>
             )}
