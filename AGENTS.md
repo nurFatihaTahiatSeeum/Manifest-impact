@@ -32,7 +32,7 @@ use the editor.
 <!-- AGENT-MEMORY:BEGIN -->
 - ImpAct is a single-route tabbed app; localStorage (src/lib/impact-store.ts) stays the source of truth so the app works offline.
 - Optional Google sign-in + Pro-only sync via src/lib/cloud-sync.ts: whole state stored as jsonb in public.user_state (one row per user, RLS own-row); merge on sign-in, debounced upsert on change.
-- Pro license keys are validated client-side by SHA-256 hash list in src/lib/license.ts — matches the prototype spec.
+- Pro license keys are normalized client-side but validated against admin-only license records in Lovable Cloud; user_roles plus has_role gates every admin operation, and activated codes stay in ImpactState for online revocation checks without weakening offline access.
 - Offline/PWA: vite-plugin-pwa generateSW, registered only via src/lib/pwa.ts (guards dev/preview) — preview must never run a SW.
 - Gratitude journals filter the original collection by an optional discriminator; absent values resolve to the daily journal to preserve legacy entries. Edits update entries by ID via the shared journal helper, preserving original dates and journal membership.
 - Vision uses a lazily loaded client-only React Flow canvas; persist plain node positions, content, edges, and freehand points in ImpactState so boards share offline, backup, and sync paths. Perfect Freehand renders points inside ViewportPortal so ink follows pan and zoom; runtime card callbacks never enter saved state.

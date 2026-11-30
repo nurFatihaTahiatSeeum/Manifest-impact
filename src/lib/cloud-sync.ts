@@ -59,8 +59,8 @@ export function startCloudSync() {
   });
 }
 
-export async function signInWithGoogle() {
-  const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+export async function signInWithGoogle(returnPath: "/" | "/admin" = "/") {
+  const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: `${window.location.origin}${returnPath}` });
   if (r.error) throw r.error;
 }
 export async function signOut() { await supabase.auth.signOut(); }

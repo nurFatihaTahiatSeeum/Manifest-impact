@@ -1,11 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { verifyLicense } from "./license";
+import { KEY_FORMAT, normalizeLicense } from "./license";
+import { assertAdmin } from "./license-admin";
 import { estimate } from "./food";
 
 describe("Pro license", () => {
-  it("rejects keys not shaped IMP-XXXX-YYYY", async () => expect(await verifyLicense("IMP-12-34")).toBe("format"));
-  it("rejects well-formed keys whose hash is unknown", async () => expect(await verifyLicense("IMP-AAAA-BBBB")).toBe("invalid"));
-  it("accepts the demo key", async () => expect(await verifyLicense("imp-demo-2026")).toBe("ok"));
+  it("normalizes a valid license for server validation", () => {
+    const code = normalizeLicense(" imp-demo-2026 ");
+    expect(code).toBe("IMP-DEMO-2026");
+    expect(KEY_FORMAT.test(code)).toBe(true);
+  });
+  it("rejects keys not shaped IMP-XXXX-YYYY", () => expect(KEY_FORMAT.test("IMP-12-34")).toBe(false));
+});
+describe("license administration permission", () => {
+  it("allows an administrator", () => expect(() => assertAdmin(true)).not.toThrow());
+  it("rejects a non-administrator", () => expect(() => assertAdmin(false)).toThrow("Forbidden"));
 });
 describe("food estimate", () => {
   it("scales biryani by quantity", () => expect(estimate("2 biryani")?.kcal).toBe(1000));

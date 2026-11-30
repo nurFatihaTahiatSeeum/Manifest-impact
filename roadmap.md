@@ -9,5 +9,7 @@
 - [x] Verify desktop/mobile interactions and persistence.- [x] Inspiration "will be done by" dates; Plan tab with On hold, Have done, bonus tasks, celebration.
 - [x] Vision Timeline (Gantt + Planner-style board); daily wins into Beautiful life; Write your story + Unwind playback.
 
+- [ ] Add secure license admin: view, search, issue and revoke codes; admin account assignment waits on the user's Google email.
+- [ ] Apply the uploaded ImpAct logo to web headers, favicon and install icons.
 - [ ] Paddle international checkout for Pro with auto license code
 - [ ] bKash Bangladesh tab (waits on merchant credentials)

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Home as HomeI, Sunrise, Sun, Target, Heart, Moon, BarChart3, Settings, Crown, Clock } from "lucide-react";
@@ -13,6 +13,8 @@ import { Unwind } from "@/components/impact/Unwind";
 import { Insights } from "@/components/impact/Insights";
 import { useCloudSync, signInWithGoogle } from "@/lib/cloud-sync";
 import { ProModal, SettingsDrawer } from "@/components/impact/Modals";
+import { Brand } from "@/components/impact/Brand";
+import { validateLicense } from "@/lib/licenses.functions";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -67,10 +69,22 @@ function App() {
     document.documentElement.classList.toggle("dark", night);
   }, [night]);
 
+  useEffect(() => {
+    if (!s?.pro) return;
+    let active = true;
+    const code = s.licenseCode ?? "IMP-DEMO-2026";
+    validateLicense({ data: { code } })
+      .then((result) => {
+        if (active && result.status !== "ok") set((state) => ({ ...state, pro: false }));
+      })
+      .catch(() => { /* Keep the saved offline state when validation is unavailable. */ });
+    return () => { active = false; };
+  }, [s?.pro, s?.licenseCode, set]);
+
   return (
     <div className="min-h-screen bg-glow">
       <aside className="desktop-sidebar hidden lg:flex">
-        <span className="text-3xl font-extrabold">Imp<span className="text-ember">Act</span></span>
+        <Link to="/" aria-label="ImpAct home"><Brand /></Link>
         <nav aria-label="Desktop navigation" className="mt-12 flex flex-col gap-2">
           {TABS.map(({ id, label, Icon }) => <Tap key={id} v={tab === id ? "lime" : "ghost"} aria-current={tab === id ? "page" : undefined} onClick={() => setTab(id)} className="justify-start rounded-lg border-0 px-4 py-3"><Icon className="h-5 w-5" />{label}</Tap>)}
         </nav>
@@ -81,7 +95,7 @@ function App() {
       </aside>
       <div className="app-content mx-auto max-w-md px-4 pb-32 pt-4 lg:max-w-none lg:px-10 lg:pb-10 lg:pt-7">
         <div className="mb-2 flex items-center justify-between">
-          <span className="text-lg font-extrabold lg:hidden">Imp<span className="text-ember">Act</span></span>
+          <Link to="/" aria-label="ImpAct home" className="lg:hidden"><Brand compact /></Link>
           <p className="hidden font-mono text-xs text-muted-foreground lg:block">{TABS.find((item) => item.id === tab)?.label} / {new Date().toLocaleDateString(undefined, { month: "long", day: "numeric" })}</p>
           <div className="flex gap-2">
             {s && (

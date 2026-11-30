@@ -1,10 +1,12 @@
 import { useState, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
-import { X, Crown, Download, Upload, Check, Bell } from "lucide-react";
+import { X, Crown, Download, Upload, Check, Bell, ShieldCheck } from "lucide-react";
 import { getPref, savePref, enableMotivation, showMotivation } from "@/lib/motivation";
 import { Label, Tap, inputCls } from "./ui";
 import { type ImpactState, setImpact } from "@/lib/impact-store";
-import { verifyLicense } from "@/lib/license";
+import { KEY_FORMAT, normalizeLicense } from "@/lib/license";
+import { validateLicense } from "@/lib/licenses.functions";
 import { useCloudSync, signInWithGoogle, signOut, syncNow } from "@/lib/cloud-sync";
 
 function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
@@ -24,12 +26,22 @@ function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void
 }
 
 export function ProModal({ open, onClose, s }: { open: boolean; onClose: () => void; s: ImpactState }) {
-  const [key, setKey] = useState(""); const [msg, setMsg] = useState("");
+  const [key, setKey] = useState(""); const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false);
   const submit = async () => {
-    const r = await verifyLicense(key);
-    if (r === "format") return setMsg("Keys look like IMP-XXXX-YYYY.");
-    if (r === "invalid") return setMsg("That key isn't valid.");
-    setImpact((x) => ({ ...x, pro: true })); setMsg("");
+    const code = normalizeLicense(key);
+    if (!KEY_FORMAT.test(code)) return setMsg("Keys look like IMP-XXXX-YYYY.");
+    setBusy(true); setMsg("");
+    try {
+      const r = await validateLicense({ data: { code } });
+      if (r.status === "invalid") return setMsg("That key isn't valid.");
+      if (r.status === "revoked") return setMsg("That key has been revoked. Contact support if you think this is a mistake.");
+      if (r.status === "format") return setMsg("Keys look like IMP-XXXX-YYYY.");
+      setImpact((x) => ({ ...x, pro: true, licenseCode: code })); setMsg("");
+    } catch {
+      setMsg("We couldn't verify your key. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <Sheet open={open} onClose={onClose}>
@@ -42,7 +54,7 @@ export function ProModal({ open, onClose, s }: { open: boolean; onClose: () => v
           </ul>
           <input className={`${inputCls} font-mono uppercase`} placeholder="IMP-XXXX-YYYY" value={key} onChange={(e) => setKey(e.target.value)} />
           {msg && <p className="mt-2 text-xs text-coral">{msg}</p>}
-          <Tap className="mt-3 w-full" onClick={submit}>Activate license</Tap>
+          <Tap className="mt-3 w-full" disabled={busy} onClick={() => void submit()}>{busy ? "Checking…" : "Activate license"}</Tap>
           <p className="mt-3 text-center text-xs text-muted-foreground">Try the demo key IMP-DEMO-2026</p>
         </>
       )}
@@ -122,6 +134,7 @@ function SyncSection({ pro, onPro }: { pro: boolean; onPro: () => void }) {
             {pro && <Tap v="soft" onClick={() => void syncNow()}>Sync now</Tap>}
             <Tap v="soft" onClick={() => void signOut()}>Sign out</Tap>
           </div>
+          <Link to="/admin" className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground underline"><ShieldCheck className="h-3.5 w-3.5" /> License admin</Link>
         </div>
       )}
     </div>
