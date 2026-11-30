@@ -42,9 +42,9 @@ function CheckoutPage() {
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-2xl border border-primary/40 bg-secondary/45 p-4">
             <div className="flex min-w-0 items-center gap-3">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-ember text-primary-foreground"><Crown className="h-5 w-5" /></span>
-              <div className="min-w-0"><h1 className="truncate text-lg font-extrabold">ImpAct Pro · {PRO_PASS_DAYS} days</h1><p className="truncate text-xs text-muted-foreground">{user?.email ? `For ${user.email}` : "Guest checkout preview"}</p></div>
+              <div className="min-w-0"><h1 className="text-sm font-extrabold leading-5 sm:text-lg">ImpAct Pro · {PRO_PASS_DAYS} days</h1><p className="truncate text-xs text-muted-foreground">{user?.email ? `For ${user.email}` : "Guest checkout preview"}</p></div>
             </div>
-            <p className="shrink-0 font-mono text-2xl font-semibold text-primary">{price.display}</p>
+            <p className="shrink-0 font-mono text-xl font-semibold text-primary sm:text-2xl">{price.display}</p>
           </div>
 
           <div className="mt-7">
@@ -52,11 +52,11 @@ function CheckoutPage() {
             <div role="group" aria-label="Payment region" className="grid grid-cols-2 gap-3">
               {([
                 ["bangladesh", "BD", "Bangladesh", "bKash · Nagad"],
-                ["international", "IN", "International", "Debit · Credit card"],
+                ["international", "INT", "International", "Debit · Credit card"],
               ] as const).map(([value, short, label, detail]) => (
-                <button key={value} type="button" aria-pressed={region === value} onClick={() => void navigate({ to: "/checkout/$region", params: { region: value }, replace: true })} className={`flex min-w-0 items-center gap-3 rounded-2xl border p-3 text-left transition-colors sm:p-4 ${region === value ? "border-primary bg-secondary/60" : "border-border bg-card"}`}>
+                <button key={value} type="button" aria-pressed={region === value} onClick={() => void navigate({ to: "/checkout/$region", params: { region: value }, replace: true })} className={`flex min-w-0 flex-col items-start gap-2 rounded-2xl border p-3 text-left transition-colors sm:flex-row sm:items-center sm:gap-3 sm:p-4 ${region === value ? "border-primary bg-secondary/60" : "border-border bg-card"}`}>
                   <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full font-mono text-xs font-bold ${region === value ? "bg-ember text-primary-foreground" : "bg-secondary"}`}>{short}</span>
-                  <span className="min-w-0"><span className="block truncate text-sm font-bold">{label}</span><span className="mt-0.5 block truncate text-[11px] text-muted-foreground">{detail}</span></span>
+                  <span className="min-w-0"><span className="block text-sm font-bold">{label}</span><span className="mt-0.5 block text-[11px] leading-4 text-muted-foreground">{detail}</span></span>
                 </button>
               ))}
             </div>

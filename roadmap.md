@@ -17,6 +17,6 @@
 - [x] Move previous daily gratitudes intact to Beautiful life; preserve little wins.
 - [x] Add saved looping audio and a more engaging desktop layout.
 - [ ] Payment buttons and 30-day paid access (blocked by real checkout links, provider setup and verified payment delivery).
-- [ ] Remove distracting Home/Breath imagery and fill empty space with focused content.
-- [ ] Replace Pro code-first popup with activation to a pricing page and a coming-soon transactional checkout preview.
-- [ ] Resolve or reproduce the recurring use-mobile TypeScript error.
+- [x] Remove distracting Home/Breath imagery and fill empty space with focused content.
+- [x] Replace Pro code-first popup with activation to a pricing page and a coming-soon transactional checkout preview.
+- [x] Resolve or reproduce the recurring use-mobile TypeScript error.

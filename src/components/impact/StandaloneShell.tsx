@@ -11,6 +11,10 @@ export function StandaloneShell({ children }: { children: ReactNode }) {
   const night = resolveDarkTheme(s?.forceNight ?? null, hour);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  useEffect(() => {
     const update = () => setHour(new Date().getHours());
     update();
     const timer = window.setInterval(update, 60_000);

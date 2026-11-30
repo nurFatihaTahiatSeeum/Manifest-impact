@@ -66,6 +66,43 @@ export function SettingsDrawer({ open, onClose, s, onPro }: { open: boolean; onC
   );
 }
 
+function LicenseSection({ pro }: { pro: boolean }) {
+  const [key, setKey] = useState("");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const submit = async () => {
+    const code = normalizeLicense(key);
+    if (!KEY_FORMAT.test(code)) return setMsg("Keys look like IMP-XXXX-YYYY.");
+    setBusy(true);
+    setMsg("");
+    try {
+      const r = await validateLicense({ data: { code } });
+      if (r.status === "invalid") return setMsg("That key isn't valid.");
+      if (r.status === "revoked") return setMsg("That key has been revoked. Contact support if you think this is a mistake.");
+      if (r.status === "format") return setMsg("Keys look like IMP-XXXX-YYYY.");
+      setImpact((x) => ({ ...x, pro: true, licenseCode: code }));
+      setMsg("");
+    } catch {
+      setMsg("We couldn't verify your key. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (pro) return null;
+  return (
+    <details className="mt-5 rounded-2xl border border-border bg-secondary/35 p-4">
+      <summary className="cursor-pointer text-sm font-semibold">Already have a license code?</summary>
+      <form className="mt-4" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
+        <input aria-label="Pro license code" className={`${inputCls} font-mono uppercase`} placeholder="IMP-XXXX-YYYY" value={key} onChange={(event) => setKey(event.target.value)} />
+        {msg && <p className="mt-2 text-xs text-coral">{msg}</p>}
+        <Tap type="submit" v="soft" className="mt-3 w-full" disabled={busy}>{busy ? "Checking…" : "Redeem license"}</Tap>
+      </form>
+    </details>
+  );
+}
+
 function MotivationSection() {
   const [p, setP] = useState(() => (typeof window === "undefined" ? { on: false, time: "08:00" } : getPref()));
   const [note, setNote] = useState("");

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Check, Crown, Leaf, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Leaf, ShieldCheck, Sparkles } from "lucide-react";
 import { StandaloneShell } from "@/components/impact/StandaloneShell";
 import { Card, Label } from "@/components/impact/ui";
 import { useImpact } from "@/lib/impact-store";
@@ -62,7 +62,7 @@ function PricingPage() {
 
           <Card className="relative flex flex-col overflow-hidden border-primary p-6 shadow-glow sm:p-8">
             <span className="absolute right-5 top-5 rounded-full bg-ember px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary-foreground">A fresh start</span>
-            <div className="flex items-center justify-between"><Label>ImpAct Pro</Label><Crown className="h-5 w-5 text-primary" /></div>
+            <div className="flex items-center justify-between"><Label>ImpAct Pro</Label></div>
             <h2 className="mt-1 text-2xl font-extrabold">Your next 30 days, upgraded</h2>
             <p className="mt-2 text-sm text-muted-foreground">For turning intention into a life you can see.</p>
             <div className="mt-7 flex items-end gap-2"><p className="font-mono text-5xl font-semibold tracking-tight">{price.display}</p><span className="pb-1.5 text-xs text-muted-foreground">one-time</span></div>
