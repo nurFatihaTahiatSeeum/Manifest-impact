@@ -188,8 +188,8 @@ function AdminPage() {
                   <h2 className="text-lg font-bold">Issue new licenses</h2>
                   <div className="mt-4 grid gap-3 sm:grid-cols-[100px_1fr_1fr_auto] sm:items-end">
                     <div><Label>Quantity</Label><input aria-label="Number of license codes" type="number" min={1} max={20} className={inputCls} value={quantity} onChange={(e) => setQuantity(Math.max(1, Math.min(20, Number(e.target.value) || 1)))} /></div>
-                    <div><Label>Recipient email (optional)</Label><input type="email" className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="customer@example.com" /></div>
-                    <div><Label>Note (optional)</Label><input className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Order or campaign" /></div>
+                    <div><Label>Recipient email (optional)</Label><input aria-label="Recipient email (optional)" type="email" className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="customer@example.com" /></div>
+                    <div><Label>Note (optional)</Label><input aria-label="Note (optional)" className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Order or campaign" /></div>
                     <Tap disabled={issuing} onClick={() => void submitIssue()}>{issuing ? "Issuing…" : "Generate"}</Tap>
                   </div>
                 </Card>
