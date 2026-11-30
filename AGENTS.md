@@ -34,6 +34,8 @@ use the editor.
 - Optional Google sign-in + Pro-only sync via src/lib/cloud-sync.ts: whole state stored as jsonb in public.user_state (one row per user, RLS own-row); merge on sign-in, debounced upsert on change.
 - Pro license keys are normalized client-side but validated against admin-only license records in Lovable Cloud; user_roles plus has_role gates every admin operation, and activated codes stay in ImpactState for online revocation checks without weakening offline access.
 - Offline/PWA: vite-plugin-pwa generateSW, registered only via src/lib/pwa.ts (guards dev/preview) — preview must never run a SW.
+- PWA output belongs in dist/client; SSR navigation uses Workbox's default runtime cache, seeded after registration, because there is no index.html fallback.
+- Keep install-prompt and connectivity state in the root PwaProvider so Settings and the dismissible banner share one browser event listener without changing local-first data or auth.
 - Gratitude journals filter the original collection by an optional discriminator; absent values resolve to the daily journal to preserve legacy entries. Edits update entries by ID via the shared journal helper, preserving original dates and journal membership.
 - Vision uses a lazily loaded client-only React Flow canvas; persist plain node positions, content, edges, and freehand points in ImpactState so boards share offline, backup, and sync paths. Perfect Freehand renders points inside ViewportPortal so ink follows pan and zoom; runtime card callbacks never enter saved state.
 - Keep one adaptive app with a desktop sidebar and wide section grids above 1024px, and compact bottom navigation below it, so both form factors share saved data and offline behavior.

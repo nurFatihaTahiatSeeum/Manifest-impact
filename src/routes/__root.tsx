@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { setupServiceWorker } from "../lib/pwa";
 import { startCloudSync } from "../lib/cloud-sync";
 import { startMotivation } from "../lib/motivation";
+import { PwaProvider } from "../components/impact/PwaSupport";
 
 function NotFoundComponent() {
   return (
@@ -86,8 +87,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "ImpAct — Your Calm Daily Operating System" },
       { name: "description", content: "Focus sprints, routines, goals and reflection for students and young professionals." },
-      { name: "theme-color", content: "#1a2236" },
+      { name: "theme-color", content: "#0F766E", media: "(prefers-color-scheme: light)" },
+      { name: "theme-color", content: "#0F172A", media: "(prefers-color-scheme: dark)" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "ImpAct" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -135,7 +138,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <PwaProvider><Outlet /></PwaProvider>
     </QueryClientProvider>
   );
 }

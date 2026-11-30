@@ -20,3 +20,5 @@
 - [x] Remove distracting Home/Breath imagery and fill empty space with focused content.
 - [x] Replace Pro code-first popup with activation to a pricing page and a coming-soon transactional checkout preview.
 - [x] Resolve or reproduce the recurring use-mobile TypeScript error.
+- [x] Verify install controls, standalone hiding, offline notice, brand icons, and preview-safe offline configuration.
+- [ ] Verify cold offline opening after publishing (production service worker output is unavailable in the development preview).

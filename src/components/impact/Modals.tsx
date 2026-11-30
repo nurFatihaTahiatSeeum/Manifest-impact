@@ -7,6 +7,7 @@ import { type ImpactState, setImpact } from "@/lib/impact-store";
 import { KEY_FORMAT, normalizeLicense } from "@/lib/license";
 import { validateLicense } from "@/lib/licenses.functions";
 import { useCloudSync, signInWithGoogle, signOut, syncNow } from "@/lib/cloud-sync";
+import { InstallSettings } from "./PwaSupport";
 
 function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
   return (
@@ -58,6 +59,7 @@ export function SettingsDrawer({ open, onClose, s, onPro }: { open: boolean; onC
         <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-secondary px-4 py-2.5 text-sm font-semibold"><Upload className="h-4 w-4" /> Restore<input type="file" accept="application/json" hidden onChange={(e) => restore(e.target.files?.[0])} /></label>
       </div>
       {msg && <p className="mt-2 text-xs text-accent">{msg}</p>}
+      <InstallSettings />
       <MotivationSection />
       <SyncSection pro={s.pro} onPro={() => { onClose(); onPro(); }} />
       <LicenseSection pro={s.pro} />

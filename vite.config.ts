@@ -11,13 +11,14 @@ export default defineConfig({
   vite: {
     plugins: [
       VitePWA({
+        outDir: "dist/client",
         registerType: "autoUpdate",
         injectRegister: null,
         devOptions: { enabled: false },
         filename: "sw.js",
         manifest: false,
         workbox: {
-          globPatterns: ["**/*.{js,css,png,ico,svg,woff2}"],
+          globPatterns: ["**/*.{js,css,png,ico,svg,woff,woff2,webmanifest}"],
           navigateFallback: null,
           cleanupOutdatedCaches: true,
           clientsClaim: true,
@@ -26,12 +27,17 @@ export default defineConfig({
             {
               urlPattern: ({ request, url }) => request.mode === "navigate" && !url.pathname.startsWith("/~oauth"),
               handler: "NetworkFirst",
-              options: { cacheName: "impact-pages", networkTimeoutSeconds: 3 },
+              options: { networkTimeoutSeconds: 3 },
             },
             {
-              urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith("/assets/"),
+              urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/assets\/.+-[\w-]{8,}\.[\w]+$/.test(url.pathname),
               handler: "CacheFirst",
               options: { cacheName: "impact-assets", expiration: { maxEntries: 200 } },
+            },
+            {
+              urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith("/__l5e/assets-v1/"),
+              handler: "StaleWhileRevalidate",
+              options: { cacheName: "impact-media", expiration: { maxEntries: 100 } },
             },
             {
               urlPattern: ({ url }) => /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname),
