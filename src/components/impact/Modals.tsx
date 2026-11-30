@@ -25,42 +25,18 @@ function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void
 }
 
 export function ProModal({ open, onClose, s }: { open: boolean; onClose: () => void; s: ImpactState }) {
-  const [key, setKey] = useState(""); const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false);
-  const submit = async () => {
-    const code = normalizeLicense(key);
-    if (!KEY_FORMAT.test(code)) return setMsg("Keys look like IMP-XXXX-YYYY.");
-    setBusy(true); setMsg("");
-    try {
-      const r = await validateLicense({ data: { code } });
-      if (r.status === "invalid") return setMsg("That key isn't valid.");
-      if (r.status === "revoked") return setMsg("That key has been revoked. Contact support if you think this is a mistake.");
-      if (r.status === "format") return setMsg("Keys look like IMP-XXXX-YYYY.");
-      setImpact((x) => ({ ...x, pro: true, licenseCode: code })); setMsg("");
-    } catch {
-      setMsg("We couldn't verify your key. Check your connection and try again.");
-    } finally {
-      setBusy(false);
-    }
-  };
   return (
     <Sheet open={open} onClose={onClose}>
       <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-ember shadow-glow"><Crown className="h-7 w-7 text-primary-foreground" /></div>
       <h3 className="text-center text-2xl font-extrabold">ImpAct <span className="text-ember">Pro</span></h3>
       {s.pro ? <p className="mt-4 text-center font-semibold text-accent">✓ Pro unlocked. Thank you!</p> : (
         <>
+          <p className="mt-3 text-center text-sm leading-6 text-muted-foreground">Give your next 30 days more clarity, reflection and momentum.</p>
           <ul className="my-5 space-y-2 text-sm">
-            {["30-Day Distraction Radar Analytics", "Custom Sleep Scripts", "Custom unwind reading", "Cross-Device Cloud Sync"].map((f) => <li key={f} className="flex gap-2"><Check className="h-4 w-4 text-accent" />{f}</li>)}
+            {["30-Day Distraction Radar Analytics", "Custom Sleep Scripts", "Custom unwind reading", "Cross-Device Cloud Sync"].map((f) => <li key={f} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-accent" />{f}</li>)}
           </ul>
-          <p className="mb-3 text-xs text-muted-foreground">Unlimited gratitude photos · coming with the paid plan</p>
-          <div className="mb-4 grid gap-2">
-            <Tap v="soft" disabled className="w-full">🇧🇩 Pay ৳299 via bKash / Nagad</Tap>
-            <Tap v="soft" disabled className="w-full">🌍 Pay $9 USD via Card</Tap>
-            <p className="text-xs text-muted-foreground">Checkout is not available yet. Already have a license? Activate it below.</p>
-          </div>
-          <input aria-label="Pro license code" className={`${inputCls} font-mono uppercase`} placeholder="IMP-XXXX-YYYY" value={key} onChange={(e) => setKey(e.target.value)} />
-          {msg && <p className="mt-2 text-xs text-coral">{msg}</p>}
-          <Tap className="mt-3 w-full" disabled={busy} onClick={() => void submit()}>{busy ? "Checking…" : "Activate license"}</Tap>
-
+          <Link to="/pricing" onClick={onClose} className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-ember px-4 py-3 text-sm font-semibold text-primary-foreground shadow-glow"><Crown className="h-4 w-4" /> Activate Pro</Link>
+          <p className="mt-3 text-center text-xs text-muted-foreground">View packages and pricing · One-time pass · No auto-renewal</p>
         </>
       )}
     </Sheet>
@@ -84,6 +60,7 @@ export function SettingsDrawer({ open, onClose, s, onPro }: { open: boolean; onC
       {msg && <p className="mt-2 text-xs text-accent">{msg}</p>}
       <MotivationSection />
       <SyncSection pro={s.pro} onPro={() => { onClose(); onPro(); }} />
+      <LicenseSection pro={s.pro} />
       {!s.pro && <Tap className="mt-5 w-full" onClick={() => { onClose(); onPro(); }}><Crown className="h-4 w-4" /> Upgrade to Pro</Tap>}
     </Sheet>
   );

@@ -6,7 +6,6 @@ import { Card, Label, Tap, inputCls } from "./ui";
 import { type ImpactState, dayLog, patchDay, today, uid } from "@/lib/impact-store";
 import { estimate } from "@/lib/food";
 import { breathingPhase, editMeal } from "@/lib/daily-actions";
-import quietMorning from "@/assets/quiet-morning.jpg";
 
 type Set = (f: (s: ImpactState) => ImpactState) => void;
 
@@ -22,7 +21,7 @@ function Breath() {
     return () => window.clearInterval(timer);
   }, [on, total]);
   useEffect(() => { if (elapsed >= total) setOn(false); }, [elapsed, total]);
-  return <div className="breath-layout">
+  return <div className="breath-layout space-y-4 lg:space-y-0">
     <Card className="flex flex-col items-center">
       <Label>Breathe · 4 in / 6 out</Label>
       <div role="group" aria-label="Breathing duration" className="flex gap-2">
@@ -38,7 +37,23 @@ function Breath() {
       <p className="mt-1 text-xs text-muted-foreground">{Math.floor(elapsed / 10)} complete cycles</p>
       <div className="mt-4 flex gap-2"><Tap onClick={() => { if (elapsed >= total) setElapsed(0); setOn(!on); }}>{on ? <Square className="h-4 w-4" /> : <Play className="h-4 w-4" />}{on ? "Stop breathing" : "Start breathing"}</Tap><Tap v="ghost" aria-label="Reset breathing" title="Reset breathing" onClick={() => { setOn(false); setElapsed(0); }}><RotateCcw className="h-4 w-4" /></Tap></div>
     </Card>
-    <figure className="breath-landscape relative hidden overflow-hidden rounded-lg lg:block"><img src={quietMorning} alt="A quiet lake among green hills" width={1536} height={768} loading="lazy" className="absolute inset-0 h-full w-full object-cover" /><figcaption className="landscape-caption absolute inset-x-0 bottom-0 p-6"><p className="text-2xl font-bold">Room to breathe.</p><p className="mt-2 text-sm">Nothing to rush. Just this moment.</p></figcaption></figure>
+    <Card className="breath-guide flex flex-col justify-center p-6 lg:p-9">
+      <Label>Your reset, step by step</Label>
+      <h3 className="max-w-sm text-2xl font-extrabold leading-tight">Nothing to perfect.<br />Just return to your breath.</h3>
+      <ol className="mt-6 space-y-4">
+        {[
+          ["01", "Arrive comfortably", "Sit tall, soften your shoulders and unclench your jaw."],
+          ["02", "Follow the circle", "Breathe in for 4 counts, then let go slowly for 6."],
+          ["03", "Begin again gently", "If your mind wanders, notice it and return without judgment."],
+        ].map(([number, title, detail]) => (
+          <li key={number} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-secondary font-mono text-[10px] font-bold text-primary">{number}</span>
+            <div><p className="text-sm font-bold">{title}</p><p className="mt-1 text-xs leading-5 text-muted-foreground">{detail}</p></div>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-6 rounded-2xl bg-secondary/55 p-4 text-xs leading-5 text-muted-foreground"><span className="font-bold text-foreground">A gentle reminder:</span> this is two minutes with no task to finish and nothing else to prove.</p>
+    </Card>
   </div>;
 }
 

@@ -6,7 +6,6 @@ import { Card, Label, Tap, inputCls } from "./ui";
 import { type ImpactState, dayLog, patchDay, streak, today } from "@/lib/impact-store";
 
 import { updatePriority } from "@/lib/daily-actions";
-import quietMorning from "@/assets/quiet-morning.jpg";
 
 const MOODS: [string, string, number][] = [
   ["Energized", "⚡", 5], ["Happy", "😀", 5], ["Calm", "😌", 4], ["Meh", "😶", 3],
@@ -168,10 +167,23 @@ export function Home({ s, set, name }: { s: ImpactState; set: (f: (s: ImpactStat
           </div>
         ))}
       </div>
-      <figure className="quiet-landscape relative overflow-hidden rounded-lg">
-        <img src={quietMorning} alt="Green hills overlooking a peaceful lake at sunrise" loading="lazy" width={1536} height={768} className="h-full w-full object-cover" />
-        <figcaption className="landscape-caption absolute inset-x-0 bottom-0 p-5"><p className="font-mono text-xs">A moment for you</p><p className="mt-1 text-xl font-bold">Small steps. A beautiful life.</p></figcaption>
-      </figure>
+      <section aria-label="Your gentle game plan" className="home-rhythm glass p-5">
+        <div className="flex items-center justify-between gap-3"><Label>Your gentle game plan</Label><span className="font-mono text-[10px] uppercase tracking-wider text-primary">4 small wins</span></div>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {[
+            ["01", "Arrive", "Take a 2-minute breath"],
+            ["02", "Choose", s.priority.done ? "Priority complete ✓" : "Finish your #1 priority"],
+            ["03", "Focus", log.focusMin > 0 ? `${log.focusMin} focused minutes ✓` : "Start one focused sprint"],
+            ["04", "Remember", "Save one little win tonight"],
+          ].map(([number, title, detail]) => (
+            <div key={number} className="rounded-2xl bg-secondary/55 p-3.5">
+              <p className="font-mono text-[10px] font-semibold text-primary">{number}</p>
+              <p className="mt-1.5 text-sm font-bold">{title}</p>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">{detail}</p>
+            </div>
+          ))}
+        </div>
+      </section>
       <>
         {pep && (
           <motion.div initial={{ opacity: 0, y: 40, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 40 }} onClick={() => setPep(null)}
