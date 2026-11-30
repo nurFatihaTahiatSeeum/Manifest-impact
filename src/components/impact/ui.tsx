@@ -5,9 +5,9 @@ import { cn } from "@/lib/utils";
 export function Card({ className, children, ...p }: HTMLMotionProps<"div">) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14 }}
+      initial={false}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ type: "spring", stiffness: 260, damping: 26 }}
+      transition={{ duration: 0.12 }}
       className={cn("glass p-5", className)}
       {...p}
     >

@@ -1,9 +1,12 @@
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import confetti from "canvas-confetti";
-import { Flame, Lock, Check, Sparkles, Shuffle, Pencil, X } from "lucide-react";
+import { Flame, Lock, Check, Sparkles, Shuffle, Pencil, X, Trash2, Undo2 } from "lucide-react";
 import { Card, Label, Tap, inputCls } from "./ui";
 import { type ImpactState, dayLog, patchDay, streak, today } from "@/lib/impact-store";
+
+import { updatePriority } from "@/lib/daily-actions";
+import quietMorning from "@/assets/quiet-morning.jpg";
 
 const MOODS: [string, string, number][] = [
   ["Energized", "⚡", 5], ["Happy", "😀", 5], ["Calm", "😌", 4], ["Meh", "😶", 3],
@@ -48,6 +51,7 @@ export function Home({ s, set, name }: { s: ImpactState; set: (f: (s: ImpactStat
   const st = streak(s);
   const log = dayLog(s);
   const [draft, setDraft] = useState("");
+  const [editingPriority, setEditingPriority] = useState(false);
   const [moodOpen, setMoodOpen] = useState(false);
   const custom = s.identity?.date === today() ? s.identity : null;
   const id = custom?.text ?? IDS[new Date().getDate() % IDS.length] ?? "";
@@ -83,14 +87,14 @@ export function Home({ s, set, name }: { s: ImpactState; set: (f: (s: ImpactStat
         </motion.div>
       </header>
 
-      <div className="relative">
-        <button onClick={() => setMoodOpen(!moodOpen)} className="glass flex w-full items-center justify-between rounded-full px-5 py-3 text-sm">
+      <div className="energy-checkin relative">
+        <Tap v="soft" aria-expanded={moodOpen} onClick={() => setMoodOpen(!moodOpen)} className="glass flex w-full items-center justify-between rounded-full px-5 py-3 text-sm">
           <span className="text-muted-foreground">How's your energy?</span>
           <span className="font-semibold">{log.moodLabel ? `${MOODS.find((m) => m[0] === log.moodLabel)?.[1]} ${log.moodLabel}` : "Check in →"}</span>
-        </button>
-        <AnimatePresence>
+        </Tap>
+        <>
           {moodOpen && (
-            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+            <motion.div initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="relative z-10">
               <div className="flex flex-wrap gap-2 pt-3">
                 {MOODS.map(([l, e, v]) => (
                   <Tap key={l} v={log.moodLabel === l ? "lime" : "soft"} onClick={() => { set((x) => patchDay(x, { mood: v, moodLabel: l })); setMoodOpen(false); setPep(PEP[l] ?? null); setTimeout(() => setPep(null), 3500); }}>
@@ -100,7 +104,7 @@ export function Home({ s, set, name }: { s: ImpactState; set: (f: (s: ImpactStat
               </div>
             </motion.div>
           )}
-        </AnimatePresence>
+        </>
       </div>
 
       <Card className="relative overflow-hidden">
@@ -110,13 +114,13 @@ export function Home({ s, set, name }: { s: ImpactState; set: (f: (s: ImpactStat
             <Label>Today's fuel</Label>
             <div className="flex gap-1">
               <button aria-label="Book quote" onClick={shuffle} className="rounded-full bg-secondary p-1.5"><Shuffle className="h-3.5 w-3.5" /></button>
-              <button aria-label="Edit identity" onClick={() => { setIdDraft(id ?? ""); setEditId(!editId); }} className="rounded-full bg-secondary p-1.5">{editId ? <X className="h-3.5 w-3.5" /> : <Pencil className="h-3.5 w-3.5" />}</button>
+              <button aria-label="Edit fuel" onClick={() => { setIdDraft(id ?? ""); setEditId(!editId); }} className="rounded-full bg-secondary p-1.5">{editId ? <X className="h-3.5 w-3.5" /> : <Pencil className="h-3.5 w-3.5" />}</button>
             </div>
           </div>
           {editId ? (
             <form onSubmit={(e) => { e.preventDefault(); if (idDraft.trim()) setIdentity(idDraft.trim()); setEditId(false); }} className="mt-2 space-y-2">
               <input className={inputCls} value={idDraft} onChange={(e) => setIdDraft(e.target.value)} placeholder="Who do you choose to be today?" />
-              <Tap type="submit" className="w-full">Save identity</Tap>
+              <Tap type="submit" className="w-full">Save fuel</Tap>
             </form>
           ) : (
             <>
@@ -130,18 +134,25 @@ export function Home({ s, set, name }: { s: ImpactState; set: (f: (s: ImpactStat
       <Card className={s.priority.done ? "border-accent/50" : ""}>
         <div className="flex items-center justify-between">
           <Label>Non‑negotiable #1</Label>
-          <Lock className="h-4 w-4 text-primary" />
+          <div className="flex gap-1">
+            {s.priority.text && <>
+              <Tap v="ghost" aria-label="Edit priority" title="Edit priority" className="p-1.5" onClick={() => { setDraft(s.priority.text); setEditingPriority(true); }}><Pencil className="h-4 w-4" /></Tap>
+              <Tap v="ghost" aria-label="Delete priority" title="Delete priority" className="p-1.5" onClick={() => { if (window.confirm("Delete today's priority?")) { set((state) => updatePriority(state, "")); setEditingPriority(false); setDraft(""); } }}><Trash2 className="h-4 w-4" /></Tap>
+            </>}
+            <Lock className="h-4 w-4 self-center text-primary" />
+          </div>
         </div>
-        {!s.priority.text ? (
-          <form onSubmit={(e) => { e.preventDefault(); if (draft.trim()) set((x) => ({ ...x, priority: { ...x.priority, text: draft.trim() } })); }} className="space-y-3">
-            <input className={inputCls} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="The one thing that makes today a win…" />
-            <Tap type="submit" className="w-full"><Lock className="h-4 w-4" /> Lock it in</Tap>
+        {!s.priority.text || editingPriority ? (
+          <form onSubmit={(e) => { e.preventDefault(); if (draft.trim()) { set((x) => updatePriority(x, draft)); setEditingPriority(false); } }} className="space-y-3">
+            <input aria-label="Today's priority" className={inputCls} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="The one thing that makes today a win…" />
+            <Tap type="submit" disabled={!draft.trim()} className="w-full"><Lock className="h-4 w-4" /> {editingPriority ? "Save priority" : "Lock it in"}</Tap>
+            {editingPriority && <Tap v="ghost" onClick={() => setEditingPriority(false)}>Cancel</Tap>}
           </form>
         ) : (
           <div className="space-y-4">
             <p className={`text-lg font-semibold ${s.priority.done ? "text-muted-foreground line-through" : ""}`}>{s.priority.text}</p>
             {s.priority.done ? (
-              <p className="flex items-center gap-2 font-semibold text-accent"><Sparkles className="h-4 w-4" /> Done. Everything else is a bonus.</p>
+              <div className="space-y-2"><p className="flex items-center gap-2 font-semibold text-accent"><Sparkles className="h-4 w-4" /> Done. Everything else is a bonus.</p><Tap v="ghost" onClick={() => set((state) => updatePriority(state, state.priority.text))}><Undo2 className="h-4 w-4" /> Undo completion</Tap></div>
             ) : (
               <Tap v="lime" className="w-full" onClick={complete}><Check className="h-4 w-4" /> Mark complete</Tap>
             )}
@@ -157,14 +168,18 @@ export function Home({ s, set, name }: { s: ImpactState; set: (f: (s: ImpactStat
           </div>
         ))}
       </div>
-      <AnimatePresence>
+      <figure className="quiet-landscape relative overflow-hidden rounded-lg">
+        <img src={quietMorning} alt="Green hills overlooking a peaceful lake at sunrise" loading="lazy" width={1536} height={768} className="h-full w-full object-cover" />
+        <figcaption className="landscape-caption absolute inset-x-0 bottom-0 p-5"><p className="font-mono text-xs">A moment for you</p><p className="mt-1 text-xl font-bold">Small steps. A beautiful life.</p></figcaption>
+      </figure>
+      <>
         {pep && (
           <motion.div initial={{ opacity: 0, y: 40, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 40 }} onClick={() => setPep(null)}
             className="fixed inset-x-4 bottom-28 z-50 mx-auto max-w-sm rounded-2xl bg-ember p-4 text-center font-semibold text-primary-foreground shadow-glow">
             {pep}
           </motion.div>
         )}
-      </AnimatePresence>
+      </>
     </div>
   );
 }

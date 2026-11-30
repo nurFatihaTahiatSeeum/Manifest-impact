@@ -78,6 +78,11 @@ function load(): ImpactState {
  * and turn each past day's completed tasks into a dated "Little wins" Beautiful life entry. */
 export function rollover(state: ImpactState, t = today()): ImpactState {
   const next = { ...state };
+  next.gratitude = state.gratitude.map((entry) =>
+    (entry.journal ?? "daily") === "daily" && entry.date < t
+      ? { ...entry, journal: "life" as const }
+      : entry,
+  );
   if (next.priority.date !== t) next.priority = { text: "", done: false, date: t };
   const old = next.tasks.filter((x) => x.done && x.date < t);
   if (old.length) {
@@ -105,8 +110,20 @@ export function useImpact() {
   useEffect(() => {
     setS(load());
     subs.add(setS);
+    const checkDay = () => {
+      const state = load();
+      const date = today();
+      if (state.priority.date !== date || state.tasks.some((task) => task.done && task.date < date) || state.gratitude.some((entry) => (entry.journal ?? "daily") === "daily" && entry.date < date)) {
+        setImpact((current) => rollover(current, date));
+      }
+    };
+    checkDay();
+    const timer = window.setInterval(checkDay, 60_000);
+    window.addEventListener("focus", checkDay);
     return () => {
       subs.delete(setS);
+      window.clearInterval(timer);
+      window.removeEventListener("focus", checkDay);
     };
   }, []);
   const update = useCallback(setImpact, []);

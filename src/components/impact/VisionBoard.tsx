@@ -9,7 +9,7 @@ import { connectInspirations, strokePath } from "@/lib/vision-board";
 type Set = (f: (s: ImpactState) => ImpactState) => void;
 type TileNode = Node<VisionTile["data"] & { open: () => void; edit?: () => void }, "vision">;
 const EMPTY: VisionBoardState = { nodes: [], edges: [], strokes: [] };
-const TONES = { primary: "bg-primary text-primary-foreground", accent: "bg-accent text-accent-foreground", sky: "bg-sky text-primary-foreground", coral: "bg-coral text-primary-foreground" };
+const TONES = { primary: "bg-primary text-primary-foreground", accent: "bg-accent text-accent-foreground", sky: "bg-sky text-tone-foreground", coral: "bg-coral text-tone-foreground" };
 function Tile({ data, selected }: NodeProps<TileNode>) {
   return <article className={`w-52 overflow-hidden rounded-lg border-2 ${selected ? "border-ring" : "border-border"} ${TONES[data.tone]}`}>
     <Handle type="target" position={Position.Left} />
@@ -91,7 +91,7 @@ function Board({ s, set }: { s: ImpactState; set: Set }) {
   };
   return <section className="space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <p aria-live="polite" className="font-mono text-xs text-muted-foreground">{mode === "connect" ? (linkFrom ? "Choose destination" : "Choose starting inspiration") : `${board.nodes.length} inspirations · ${board.edges.length} connections`}</p>
+      <p aria-live="polite" className="font-mono text-xs text-muted-foreground">{mode === "connect" ? (linkFrom ? "Choose destination" : "Choose starting inspiration") : `${board.nodes.length} inspiration${board.nodes.length === 1 ? "" : "s"} · ${board.edges.length} connection${board.edges.length === 1 ? "" : "s"}`}</p>
       <div className="flex gap-2">
         {selected && <>
           <Tap v="soft" aria-label="Edit selected inspiration" title="Edit selected inspiration" className="p-2.5" onClick={() => { const node = board.nodes.find((n) => n.id === selected); if (node) start(node); }}><Pencil className="h-4 w-4" /></Tap>
@@ -139,7 +139,7 @@ function Board({ s, set }: { s: ImpactState; set: Set }) {
       <form className="my-auto w-full max-w-md space-y-4 rounded-lg border border-border bg-popover p-5" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); save(); }}>
         <div className="flex items-center justify-between"><h3 className="text-xl font-bold">{editId ? "Edit inspiration" : "New inspiration"}</h3><Tap type="button" v="ghost" aria-label="Close inspiration" className="p-2" onClick={() => setEditing(false)}><X className="h-4 w-4" /></Tap></div>
         <input autoFocus aria-label="Inspiration title" className={inputCls} placeholder="A dream worth chasing" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
-        <label className="block text-xs text-muted-foreground">Will be done by (optional)<input type="date" aria-label="Will be done by" className={`${inputCls} mt-1 [color-scheme:dark]`} value={draft.doneBy ?? ""} onChange={(e) => setDraft(({ doneBy: _d, ...rest }) => e.target.value ? { ...rest, doneBy: e.target.value } : rest)} /></label>
+        <label className="block text-xs text-muted-foreground">Will be done by (optional)<input type="date" aria-label="Will be done by" className={`${inputCls} mt-1`} value={draft.doneBy ?? ""} onChange={(e) => setDraft(({ doneBy: _d, ...rest }) => e.target.value ? { ...rest, doneBy: e.target.value } : rest)} /></label>
         <textarea aria-label="Inspiration note" className={inputCls} rows={3} placeholder="Why it matters to you…" value={draft.text} onChange={(e) => setDraft({ ...draft, text: e.target.value })} />
         {draft.photo && <div className="relative"><img src={draft.photo} alt="Inspiration preview" className="h-36 w-full rounded-lg object-cover" /><Tap type="button" v="soft" aria-label="Remove inspiration photo" className="absolute right-2 top-2 p-2" onClick={() => setDraft(({ photo: _photo, ...rest }) => rest)}><X className="h-4 w-4" /></Tap></div>}
         <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-border py-4 text-sm text-muted-foreground"><ImagePlus className="h-4 w-4" />{uploading ? "Adding picture…" : "Add picture"}<input aria-label="Inspiration picture" type="file" accept="image/*" hidden disabled={uploading} onChange={async (event) => {

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Home as HomeI, Sunrise, Sun, Target, Heart, Moon, BarChart3, Settings, Crown, Clock } from "lucide-react";
 import { useImpact } from "@/lib/impact-store";
 import { resolveDarkTheme } from "@/lib/theme";
@@ -94,7 +94,7 @@ function App() {
         </div>
       </aside>
       <div className="app-content mx-auto max-w-md px-4 pb-32 pt-4 lg:max-w-none lg:px-10 lg:pb-10 lg:pt-7">
-        <div className="mb-2 flex items-center justify-between">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <Link to="/" aria-label="ImpAct home" className="lg:hidden"><Brand compact /></Link>
           <p className="hidden font-mono text-xs text-muted-foreground lg:block">{TABS.find((item) => item.id === tab)?.label} / {new Date().toLocaleDateString(undefined, { month: "long", day: "numeric" })}</p>
           <div className="flex gap-2">
@@ -129,16 +129,16 @@ function App() {
         ) : !s ? (
           <div className="glass mt-10 h-40 animate-pulse" />
         ) : (
-          <AnimatePresence mode="wait">
-            <motion.main className={`section-${tab} lg:mt-8`} key={tab} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }}>
+          <>
+            <main className={`section-${tab} lg:mt-8`} key={tab}>
               {tab === "home" && <Home s={s} set={set} name={displayName} />}
               {tab === "routine" && <Routine s={s} set={set} />}
               {tab === "vision" && <Vision s={s} set={set} />}
               {tab === "gratitude" && <GratitudeSpace s={s} set={set} />}
               {tab === "unwind" && <Unwind s={s} set={set} />}
               {tab === "insights" && <Insights s={s} onPro={() => setPro(true)} />}
-            </motion.main>
-          </AnimatePresence>
+            </main>
+          </>
         )}
         <footer className="mt-10 text-center font-mono text-[11px] text-muted-foreground">© {new Date().getFullYear()} ImpAct · In partnership with THE DEVINE</footer>
       </div>

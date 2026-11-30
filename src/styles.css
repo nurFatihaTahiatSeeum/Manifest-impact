@@ -65,6 +65,7 @@
   --color-chart-5: var(--chart-5);
   --color-coral: var(--coral);
   --color-sky: var(--sky);
+  --color-tone-foreground: var(--tone-foreground);
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --color-sidebar: var(--sidebar);
@@ -101,6 +102,9 @@
   --ring: var(--primary);
   --coral: oklch(0.58 0.15 30);
   --sky: oklch(0.49 0.085 210);
+  --tone-foreground: oklch(0.99 0.008 190);
+  --landscape-text: oklch(0.99 0.008 85);
+  --landscape-shade: linear-gradient(transparent, oklch(0.18 0.03 190 / 85%));
   --chart-1: var(--primary);
   --chart-2: var(--accent);
   --chart-3: var(--coral);
@@ -136,6 +140,7 @@
   --destructive: oklch(0.72 0.16 25);
   --coral: oklch(0.8 0.12 35);
   --sky: oklch(0.8 0.08 210);
+  --tone-foreground: oklch(0.2 0.035 190);
   --chart-5: oklch(0.85 0.1 95);
   --gradient-glow: linear-gradient(160deg, var(--background), oklch(0.27 0.05 320) 60%, oklch(0.3 0.06 40));
   --shadow-glow: 0 8px 24px -12px oklch(0.8 0.13 80 / 30%);
@@ -198,11 +203,12 @@ body { font-family: var(--font-sans); transition: background-color .6s; -webkit-
   .app-content > main { max-width: 1440px; margin-left: auto; margin-right: auto; }
   .section-home > div, .section-insights > div, .section-unwind > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
   .section-home > div > *, .section-insights > div > *, .section-unwind > div > * { margin: 0; min-width: 0; }
-  .section-home header, .section-home > div > div:nth-child(2), .section-home > div > div:nth-child(5), .section-insights > div > div:first-child, .section-unwind > div > div:first-child { grid-column: 1 / -1; }
+  .section-home header, .section-home .energy-checkin, .section-home > div > div:nth-child(5), .section-insights > div > div:first-child, .section-unwind > div > div:first-child { grid-column: 1 / -1; }
+  .quiet-landscape { grid-column: 1 / -1; height: 240px; }
   .section-home header h1 { font-size: 40px; line-height: 1.3; }
   .section-home header h1 br { display: none; }
   .section-home header h1 span { margin-left: 12px; }
-  .section-routine > div { max-width: 960px; margin: 0 auto; }
+  .section-routine > div { max-width: 1160px; margin: 0 auto; }
   .section-routine > div > .glass { padding: 32px; }
   .section-routine .glass > .flex.flex-col.items-center { min-height: 300px; }
   .section-vision [role="tablist"], .section-gratitude [role="tablist"] { max-width: 460px; }
@@ -219,6 +225,14 @@ body > * { position: relative; z-index: 1; }
 .glass:hover { border-color: var(--primary); }
 h1, h2, h3 { letter-spacing: 0; }
 input[type="date"], input[type="time"] { color-scheme: inherit; }
+.quiet-landscape { min-height: 180px; max-height: 260px; }
+.landscape-caption { color: var(--landscape-text); background-image: var(--landscape-shade); }
+@media (min-width: 1024px) {
+  .section-routine .breath-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+  .breath-landscape { height: 100%; min-height: 360px; }
+  .section-unwind > div > .unwind-heading { grid-column: 1 / -1; }
+  .section-unwind > div > .glass:last-child { grid-column: 2; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .vision-canvas * { animation: none; transition: none; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

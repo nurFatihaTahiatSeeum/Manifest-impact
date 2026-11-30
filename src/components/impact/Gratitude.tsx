@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { ImagePlus, Plus, Trash2, X, Heart, Pencil } from "lucide-react";
 import { Card, Label, Tap, inputCls } from "./ui";
 import { type Gratitude, type ImpactState, today, uid } from "@/lib/impact-store";
@@ -86,7 +85,7 @@ export function GratitudeJournal({ s, set, journal = "daily" }: { s: ImpactState
   return (
     <div className="space-y-4">
       <div className="flex items-end justify-between pt-4">
-        <div><p className="font-mono text-xs text-muted-foreground">{entries.length} {entries.length === 1 ? "memory" : "memories"}</p><h3 className="text-2xl font-extrabold">{journal === "daily" ? "Little wins" : "Beautiful life"}</h3></div>
+        <div><p className="font-mono text-xs text-muted-foreground">{entries.length} {entries.length === 1 ? "memory" : "memories"}</p><h3 className="text-2xl font-extrabold">{journal === "daily" ? "Daily gratitudes" : "Beautiful life"}</h3></div>
         <Tap disabled={uploading} onClick={() => { resetDraft(); if (!writing) setWriting(true); }}>{writing ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}{writing ? "Cancel" : "Entry"}</Tap>
       </div>
 
@@ -116,6 +115,7 @@ export function GratitudeJournal({ s, set, journal = "daily" }: { s: ImpactState
             ))}
           </div>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          <p className="text-xs text-muted-foreground" aria-live="polite">{!text.trim() ? "Add a few words about this moment to save your memory." : "Your memory is ready to save."}</p>
           <Tap className="w-full" disabled={!text.trim() || uploading} onClick={save}>{uploading ? "Adding pictures…" : editingId ? "Save changes" : "Save to journal"}</Tap>
         </Card>
       )}
@@ -125,12 +125,12 @@ export function GratitudeJournal({ s, set, journal = "daily" }: { s: ImpactState
         {!entries.length && !writing && <p className="py-12 text-center text-sm text-muted-foreground">{journal === "daily" ? "One small good thing is enough." : "The people, places and moments you treasure."}</p>}
       </div>
 
-      <AnimatePresence>
+      <>
         {open && (() => {
           const th = themeFor(open.theme); const p = pics(open);
           return (
-            <motion.div className="fixed inset-0 z-50 overflow-y-auto bg-background/80 p-4 backdrop-blur-md" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(null)}>
-              <motion.article role="dialog" aria-modal="true" aria-label={open.title || "Gratitude memory"} onClick={(e) => e.stopPropagation()} initial={{ y: 40, scale: 0.96 }} animate={{ y: 0, scale: 1 }} exit={{ y: 40, opacity: 0 }}
+            <div className="fixed inset-0 z-50 overflow-y-auto bg-background/80 p-4 backdrop-blur-md" onClick={() => setOpen(null)}>
+              <article role="dialog" aria-modal="true" aria-label={open.title || "Gratitude memory"} onClick={(e) => e.stopPropagation()}
                 className={`mx-auto my-8 max-w-md overflow-hidden rounded-3xl ${th?.card}`}>
                 {p[0] && <img src={p[0]} alt="" className="max-h-80 w-full object-cover" />}
                 <div className="p-6">
@@ -147,11 +147,11 @@ export function GratitudeJournal({ s, set, journal = "daily" }: { s: ImpactState
                     <Tap v="ghost" onClick={() => { if (!window.confirm("Delete this memory?")) return; set((x) => ({ ...x, gratitude: x.gratitude.filter((y) => y.id !== open.id) })); setOpen(null); }} className="text-xs opacity-70"><Trash2 className="h-3.5 w-3.5" /> Delete entry</Tap>
                   </div>
                 </div>
-              </motion.article>
-            </motion.div>
+              </article>
+            </div>
           );
         })()}
-      </AnimatePresence>
+      </>
     </div>
   );
 }

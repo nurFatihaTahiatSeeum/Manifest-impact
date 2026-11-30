@@ -39,4 +39,7 @@ use the editor.
 - Keep one adaptive app with a desktop sidebar and wide section grids above 1024px, and compact bottom navigation below it, so both form factors share saved data and offline behavior.
 - Resolve appearance through the existing forceNight preference (null for automatic) and apply theme classes to the document root; this preserves saved choices and themes every tab consistently, including Unwind.
 - Edit saved 90-day goals by ID through vision-goals; milestone drafts retain individual completion flags and optional YYYY-MM-DD deadlines so edits never reset progress and legacy undated milestones remain valid. Render deadline dates in local time without UTC conversion.
+- Daily rollover reclassifies past daily gratitude in place and runs on load, focus and a minute interval; preserve IDs, dates, text and photos and never copy existing memories.
+- User-uploaded Unwind audio stays as a Blob in browser IndexedDB, not localStorage or sync JSON, so large audio remains playable offline without breaking normal backups.
+- Shared daily action helpers own priority counter changes and meal edits so controls can be tested independently of presentation.
 <!-- AGENT-MEMORY:END -->

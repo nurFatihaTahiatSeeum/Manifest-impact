@@ -13,3 +13,7 @@
 - [x] Apply the uploaded ImpAct logo to web headers, favicon and install icons.
 - [ ] Paddle international checkout for Pro with auto license code
 - [ ] bKash Bangladesh tab (waits on merchant credentials)
+- [x] Feedback polish: readable cards, priority editing, breathing and focus lengths, meal controls, reflection status.
+- [x] Move previous daily gratitudes intact to Beautiful life; preserve little wins.
+- [x] Add saved looping audio and a more engaging desktop layout.
+- [ ] Payment buttons and 30-day paid access (blocked by real checkout links, provider setup and verified payment delivery).

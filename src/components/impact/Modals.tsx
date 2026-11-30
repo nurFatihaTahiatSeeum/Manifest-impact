@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { AnimatePresence, motion } from "framer-motion";
 import { X, Crown, Download, Upload, Check, Bell, ShieldCheck } from "lucide-react";
 import { getPref, savePref, enableMotivation, showMotivation } from "@/lib/motivation";
 import { Label, Tap, inputCls } from "./ui";
@@ -11,17 +10,17 @@ import { useCloudSync, signInWithGoogle, signOut, syncNow } from "@/lib/cloud-sy
 
 function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
   return (
-    <AnimatePresence>
+    <>
       {open && (
-        <motion.div className="fixed inset-0 z-50 flex items-end justify-center bg-background/70 backdrop-blur-sm sm:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
-          <motion.div onClick={(e) => e.stopPropagation()} initial={{ y: 80 }} animate={{ y: 0 }} exit={{ y: 80 }} transition={{ type: "spring", damping: 26, stiffness: 300 }}
-            className="relative w-full max-w-md rounded-t-3xl border border-border bg-popover p-6 sm:rounded-3xl">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-background/70 backdrop-blur-sm sm:items-center" onClick={onClose}>
+          <div onClick={(e) => e.stopPropagation()}
+            className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-border bg-popover p-6 sm:rounded-3xl">
             <button aria-label="close" onClick={onClose} className="absolute right-4 top-4 text-muted-foreground"><X className="h-5 w-5" /></button>
             {children}
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       )}
-    </AnimatePresence>
+    </>
   );
 }
 
@@ -50,12 +49,18 @@ export function ProModal({ open, onClose, s }: { open: boolean; onClose: () => v
       {s.pro ? <p className="mt-4 text-center font-semibold text-accent">✓ Pro unlocked. Thank you!</p> : (
         <>
           <ul className="my-5 space-y-2 text-sm">
-            {["30‑day trend insights", "Unlimited 90‑day goals", "Priority wind‑down voices", "Support an indie maker"].map((f) => <li key={f} className="flex gap-2"><Check className="h-4 w-4 text-accent" />{f}</li>)}
+            {["30-Day Distraction Radar Analytics", "Custom Sleep Scripts", "Custom unwind reading", "Cross-Device Cloud Sync"].map((f) => <li key={f} className="flex gap-2"><Check className="h-4 w-4 text-accent" />{f}</li>)}
           </ul>
-          <input className={`${inputCls} font-mono uppercase`} placeholder="IMP-XXXX-YYYY" value={key} onChange={(e) => setKey(e.target.value)} />
+          <p className="mb-3 text-xs text-muted-foreground">Unlimited gratitude photos · coming with the paid plan</p>
+          <div className="mb-4 grid gap-2">
+            <Tap v="soft" disabled className="w-full">🇧🇩 Pay ৳299 via bKash / Nagad</Tap>
+            <Tap v="soft" disabled className="w-full">🌍 Pay $9 USD via Card</Tap>
+            <p className="text-xs text-muted-foreground">Checkout is not available yet. Already have a license? Activate it below.</p>
+          </div>
+          <input aria-label="Pro license code" className={`${inputCls} font-mono uppercase`} placeholder="IMP-XXXX-YYYY" value={key} onChange={(e) => setKey(e.target.value)} />
           {msg && <p className="mt-2 text-xs text-coral">{msg}</p>}
           <Tap className="mt-3 w-full" disabled={busy} onClick={() => void submit()}>{busy ? "Checking…" : "Activate license"}</Tap>
-          <p className="mt-3 text-center text-xs text-muted-foreground">Try the demo key IMP-DEMO-2026</p>
+
         </>
       )}
     </Sheet>
@@ -98,7 +103,7 @@ function MotivationSection() {
       <Label>Daily motivation</Label>
       <div className="flex items-center gap-2">
         <Tap v={p.on ? "lime" : "soft"} onClick={toggle} className="shrink-0 whitespace-nowrap"><Bell className="h-4 w-4" /> {p.on ? "On" : "Turn on"}</Tap>
-        <input type="time" aria-label="Reminder time" className={`${inputCls} min-w-0 flex-1 [color-scheme:dark]`} value={p.time} onChange={(e) => { const n = { ...p, time: e.target.value }; savePref(n); setP(n); }} />
+        <input type="time" aria-label="Reminder time" className={`${inputCls} min-w-0 flex-1`} value={p.time} onChange={(e) => { const n = { ...p, time: e.target.value }; savePref(n); setP(n); }} />
       </div>
       <p className="mt-1.5 text-xs text-muted-foreground">{note || "Shows on your lock screen while ImpAct is open or installed and running."}</p>
     </div>
