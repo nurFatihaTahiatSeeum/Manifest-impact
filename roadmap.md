@@ -1,4 +1,6 @@
 # Requested updates
+- [x] Keep the breathing ball and place benefits and encouragement underneath it; make the Pro button visible and clickable.
+- [x] Check the reported use-mobile error against current source and preview diagnostics (not reproduced).
 - [x] Add saved Auto / Light / Dark appearance selection with automatic daytime and evening switching.
 - [x] Preserve existing gratitude and add Daily gratitudes / Beautiful life journal tabs.
 - [x] Add an editable visual board inside Vision.

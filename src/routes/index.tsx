@@ -112,8 +112,8 @@ function App() {
                 ))}
               </div>
             )}
-            {s && !s.pro && (
-              <Tap v="soft" onClick={() => setPro(true)} className="px-3 py-1.5 text-xs text-primary"><Crown className="h-3.5 w-3.5" /> Pro</Tap>
+            {s && (
+              <Tap v="ember" aria-label="ImpAct Pro" onClick={() => setPro(true)} className="shrink-0 px-3 py-1.5 text-xs"><Crown className="h-4 w-4" /> Pro</Tap>
             )}
             <Tap v="soft" aria-label="Settings" title="Settings" onClick={() => setSettings(true)} className="p-2"><Settings className="h-4 w-4" /></Tap>
           </div>

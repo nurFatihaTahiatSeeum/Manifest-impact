@@ -226,8 +226,6 @@ body > * { position: relative; z-index: 1; }
 h1, h2, h3 { letter-spacing: 0; }
 input[type="date"], input[type="time"] { color-scheme: inherit; }
 @media (min-width: 1024px) {
-  .section-routine .breath-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
-  .section-routine .breath-guide { min-height: 100%; }
   .section-unwind > div > .unwind-heading { grid-column: 1 / -1; }
   .section-unwind > div > .glass:last-child { grid-column: 2; }
 }
