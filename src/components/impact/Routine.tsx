@@ -243,7 +243,7 @@ function Tasks({ s, set }: { s: ImpactState; set: Set }) {
           <p className="text-6xl">🏆</p>
           <h3 className="text-2xl font-extrabold">Plan conquered!</h3>
           <p className="text-muted-foreground">Every task you planned today is done. That's what showing up looks like.</p>
-          <Tap className="w-full" onClick={() => setParty(false)}>Keep the streak alive</Tap>
+          <Tap className="w-full" onClick={() => setParty(false)}>Lovely. Rest is earned</Tap>
         </motion.div>
       </motion.div>}</AnimatePresence>
     </div>

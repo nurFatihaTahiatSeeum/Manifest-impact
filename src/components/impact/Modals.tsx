@@ -143,7 +143,7 @@ function SyncSection({ pro, onPro }: { pro: boolean; onPro: () => void }) {
             className="inline-flex w-full items-center justify-center gap-2.5 rounded-full border border-[#8E918F] bg-[#131314] px-3 py-2.5 text-sm font-medium text-[#E3E3E3]">
             <GoogleG /> Continue with Google
           </button>
-          <p className="mt-2 text-xs text-muted-foreground">Optional. Pro members keep streaks, tasks and Pro status in step on phone and laptop.</p>
+          <p className="mt-2 text-xs text-muted-foreground">Optional. Pro members keep progress, tasks and Pro status in step on phone and laptop.</p>
           {err && <p className="mt-1 text-xs text-coral">{err}</p>}
         </>
       ) : (
