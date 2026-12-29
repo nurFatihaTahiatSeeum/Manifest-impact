@@ -1,4 +1,4 @@
-import { dayLog, patchDay, type ImpactState, type Meal } from "./impact-store";
+import { dayLog, patchDay, today, type ImpactState, type Meal } from "./impact-store";
 
 export function updatePriority(state: ImpactState, text: string, done = false): ImpactState {
   const clean = text.trim();
@@ -15,4 +15,11 @@ export function editMeal(meals: Meal[], id: string, draft: Omit<Meal, "id" | "da
 
 export function breathingPhase(elapsed: number): "in" | "out" {
   return elapsed % 10 < 4 ? "in" : "out";
+}
+export function toggleTask(state: ImpactState, id: string, d = today()): ImpactState {
+  const task = state.tasks.find((item) => item.id === id);
+  if (!task) return state;
+  return patchDay({ ...state, tasks: state.tasks.map((item) => (item.id === id ? { ...item, done: !item.done, date: d } : item)) }, {
+    tasksDone: Math.max(0, dayLog(state).tasksDone + (task.done ? -1 : 1)),
+  });
 }

@@ -24,6 +24,8 @@ export type ImpactState = {
   pro: boolean;
   licenseCode?: string;
   kcalGoal?: number;
+  /** Life area chosen in the welcome step; orders goal steps on Home. */
+  focus?: string;
   forceNight: boolean | null;
   identity?: { text: string; source?: string | undefined; date: string };
 };

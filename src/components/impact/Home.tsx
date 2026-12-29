@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import confetti from "canvas-confetti";
-import { Flame, Lock, Check, Sparkles, Shuffle, Pencil, X, Trash2, Undo2 } from "lucide-react";
+import { Leaf, Lock, Check, Sparkles, Shuffle, Pencil, X, Trash2, Undo2, ArrowRight, Compass, ListPlus, Target, CalendarDays } from "lucide-react";
 import { Card, Label, Tap, inputCls } from "./ui";
-import { type ImpactState, dayLog, patchDay, streak, today } from "@/lib/impact-store";
-
-import { updatePriority } from "@/lib/daily-actions";
+import { type ImpactState, dayLog, patchDay, today } from "@/lib/impact-store";
+import { toggleTask, updatePriority } from "@/lib/daily-actions";
+import { activeDaysThisWeek, balanceNote, COMFORTABLE_TASKS, dayBalance, FOCUS_AREAS, goalNextSteps, openTasksToday, planGoalStep, suggestNext, type BalanceItem, type Destination } from "@/lib/command-center";
 
 const MOODS: [string, string, number][] = [
   ["Energized", "⚡", 5], ["Happy", "😀", 5], ["Calm", "😌", 4], ["Meh", "😶", 3],
@@ -44,14 +44,16 @@ const IDS = [
   "Small actions, done daily, change a life.",
 ];
 
-export function Home({ s, set, name }: { s: ImpactState; set: (f: (s: ImpactState) => ImpactState) => void; name?: string }) {
+export function Home({ s, set, name, go }: { s: ImpactState; set: (f: (s: ImpactState) => ImpactState) => void; name?: string; go: (to: Destination) => void }) {
   const h = new Date().getHours();
   const greet = h < 5 ? "Still up" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-  const st = streak(s);
+  const week = activeDaysThisWeek(s);
   const log = dayLog(s);
   const [draft, setDraft] = useState("");
+  const [nameDraft, setNameDraft] = useState("");
   const [editingPriority, setEditingPriority] = useState(false);
   const [moodOpen, setMoodOpen] = useState(false);
+  const priorityInput = useRef<HTMLInputElement>(null);
   const custom = s.identity?.date === today() ? s.identity : null;
   const id = custom?.text ?? IDS[new Date().getDate() % IDS.length] ?? "";
   const [pep, setPep] = useState<string | null>(null);
@@ -60,15 +62,47 @@ export function Home({ s, set, name }: { s: ImpactState; set: (f: (s: ImpactStat
   const setIdentity = (text: string, source?: string) => set((x) => ({ ...x, identity: { text, source, date: today() } }));
   const shuffle = () => { const q = QUOTES[Math.floor(Math.random() * QUOTES.length)]; if (q) setIdentity(q[0], q[1]); };
 
+  const next = suggestNext(s, h);
+  const balance = dayBalance(s);
+  const doingDone = balance.doing.filter((item) => item.done).length;
+  const beingDone = balance.being.filter((item) => item.done).length;
+  const open = openTasksToday(s);
+  const steps = goalNextSteps(s);
+  const act = (to: Destination, itemId?: string) => {
+    if (to.tab !== "home") { go(to); return; }
+    if (itemId === "energy") { setMoodOpen(true); return; }
+    if (s.priority.text) return;
+    priorityInput.current?.focus();
+  };
+
   const complete = () => {
     confetti({ particleCount: 140, spread: 80, origin: { y: 0.6 }, colors: ["#f4a63a", "#ff7a59", "#c6f45a", "#fff3dc"] });
     set((x) => patchDay({ ...x, priority: { ...x.priority, done: true } }, { tasksDone: dayLog(x).tasksDone + 1 }));
   };
 
+  const balanceList = ({ title, hint, items, done }: { title: string; hint: string; items: BalanceItem[]; done: number }) => (
+    <div key={title} className="min-w-0">
+      <div className="flex items-baseline justify-between gap-2"><p className="text-sm font-bold">{title}</p><p className="font-mono text-xs text-muted-foreground">{done} of {items.length}</p></div>
+      <p className="text-xs text-muted-foreground">{hint}</p>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-label={`${title} progress`} aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={done}><div className="h-full rounded-full bg-ember transition-all" style={{ width: `${(done / items.length) * 100}%` }} /></div>
+      <ul className="mt-3 space-y-1.5">
+        {items.map((item) => (
+          <li key={item.id}>
+            <button type="button" onClick={() => act(item.to, item.id)} className="flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left text-sm hover:bg-secondary">
+              <span aria-hidden="true" className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 ${item.done ? "border-accent bg-accent text-accent-foreground" : "border-muted-foreground"}`}>{item.done && <Check className="h-3 w-3" />}</span>
+              <span className={`min-w-0 ${item.done ? "text-muted-foreground line-through" : ""}`}>{item.label}</span>
+              <span className="sr-only">{item.done ? "(done)" : "(not yet)"}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+
   return (
     <div className="space-y-4">
-      <header className="flex items-start justify-between pt-2">
-        <div>
+      <header className="flex items-start justify-between gap-3 pt-2">
+        <div className="min-w-0">
           <p className="font-mono text-xs text-muted-foreground">
             {new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}
           </p>
@@ -77,34 +111,50 @@ export function Home({ s, set, name }: { s: ImpactState; set: (f: (s: ImpactStat
             <span className="text-ember">{name || s.name || "friend"}.</span>
           </h1>
         </div>
-        <motion.div
-          animate={{ scale: [1, 1.08, 1] }}
-          transition={{ repeat: Infinity, duration: 2.4 }}
-          className="flex items-center gap-1.5 rounded-full bg-ember px-3 py-1.5 font-mono text-sm font-semibold text-primary-foreground shadow-glow"
-        >
-          <Flame className="h-4 w-4" /> {st}
-        </motion.div>
+        <div title="Days you showed up in the last 7. Missing a day never resets your progress." className="flex shrink-0 items-center gap-1.5 rounded-full bg-ember px-3 py-1.5 font-mono text-sm font-semibold text-primary-foreground shadow-glow">
+          <Leaf aria-hidden="true" className="h-4 w-4" /> <span aria-label={`${week} of the last 7 days active`}>{week}/7 days</span>
+        </div>
       </header>
+
+      {!s.focus && (
+        <section aria-label="Welcome" className="home-wide glass p-5">
+          <Label>Welcome · 10 seconds</Label>
+          <h2 className="text-lg font-bold">What matters most to you right now?</h2>
+          <p className="mt-1 text-sm text-muted-foreground">ImpAct will bring those goals to the top of your day. You can change this any time by adding goals in Vision.</p>
+          {!(name || s.name) && <input aria-label="Your first name" className={`${inputCls} mt-3`} value={nameDraft} onChange={(e) => setNameDraft(e.target.value)} placeholder="Your first name (optional)" />}
+          <div className="mt-3 flex flex-wrap gap-2">
+            {FOCUS_AREAS.map((area) => <Tap key={area} v="soft" onClick={() => set((x) => ({ ...x, focus: area, name: x.name || nameDraft.trim() }))}>{area}</Tap>)}
+          </div>
+        </section>
+      )}
 
       <div className="energy-checkin relative">
         <Tap v="soft" aria-expanded={moodOpen} onClick={() => setMoodOpen(!moodOpen)} className="glass flex w-full items-center justify-between rounded-full px-5 py-3 text-sm">
           <span className="text-muted-foreground">How's your energy?</span>
           <span className="font-semibold">{log.moodLabel ? `${MOODS.find((m) => m[0] === log.moodLabel)?.[1]} ${log.moodLabel}` : "Check in →"}</span>
         </Tap>
-        <>
-          {moodOpen && (
-            <motion.div initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="relative z-10">
-              <div className="flex flex-wrap gap-2 pt-3">
-                {MOODS.map(([l, e, v]) => (
-                  <Tap key={l} v={log.moodLabel === l ? "lime" : "soft"} onClick={() => { set((x) => patchDay(x, { mood: v, moodLabel: l })); setMoodOpen(false); setPep(PEP[l] ?? null); setTimeout(() => setPep(null), 3500); }}>
-                    {e} {l}
-                  </Tap>
-                ))}
-              </div>
-            </motion.div>
-          )}
-        </>
+        {moodOpen && (
+          <div className="relative z-10 flex flex-wrap gap-2 pt-3">
+            {MOODS.map(([l, e, v]) => (
+              <Tap key={l} v={log.moodLabel === l ? "lime" : "soft"} onClick={() => { set((x) => patchDay(x, { mood: v, moodLabel: l })); setMoodOpen(false); setPep(PEP[l] ?? null); setTimeout(() => setPep(null), 3500); }}>
+                {e} {l}
+              </Tap>
+            ))}
+          </div>
+        )}
       </div>
+
+      <section aria-label="Suggested next step" className="home-wide glass grid grid-cols-[minmax(0,1fr)] items-center gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/15 text-primary"><Compass aria-hidden="true" className="h-5 w-5" /></span>
+          <div className="min-w-0">
+            <Label>Right now</Label>
+            <p className="text-lg font-bold leading-snug">{next.title}</p>
+            <p className="mt-1 break-words text-sm text-muted-foreground">{next.detail}</p>
+          </div>
+        </div>
+        <Tap onClick={() => act(next.to)} className="w-full sm:w-auto">{next.cta} <ArrowRight className="h-4 w-4" /></Tap>
+      </section>
 
       <Card className="relative overflow-hidden">
         <div className="absolute inset-0 bg-glow opacity-80" />
@@ -143,7 +193,7 @@ export function Home({ s, set, name }: { s: ImpactState; set: (f: (s: ImpactStat
         </div>
         {!s.priority.text || editingPriority ? (
           <form onSubmit={(e) => { e.preventDefault(); if (draft.trim()) { set((x) => updatePriority(x, draft)); setEditingPriority(false); } }} className="space-y-3">
-            <input aria-label="Today's priority" className={inputCls} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="The one thing that makes today a win…" />
+            <input ref={priorityInput} aria-label="Today's priority" className={inputCls} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="The one thing that makes today a win…" />
             <Tap type="submit" disabled={!draft.trim()} className="w-full"><Lock className="h-4 w-4" /> {editingPriority ? "Save priority" : "Lock it in"}</Tap>
             {editingPriority && <Tap v="ghost" onClick={() => setEditingPriority(false)}>Cancel</Tap>}
           </form>
@@ -159,39 +209,62 @@ export function Home({ s, set, name }: { s: ImpactState; set: (f: (s: ImpactStat
         )}
       </Card>
 
-      <div className="grid grid-cols-3 gap-3">
-        {[["Focus", `${log.focusMin}m`], ["Done", log.tasksDone], ["Open", s.tasks.filter((t) => !t.done).length]].map(([k, v]) => (
-          <div key={k as string} className="glass p-4 text-center">
-            <p className="font-mono text-2xl font-semibold">{v}</p>
-            <p className="text-xs text-muted-foreground">{k}</p>
-          </div>
-        ))}
-      </div>
-      <section aria-label="Your gentle game plan" className="home-rhythm glass p-5">
-        <div className="flex items-center justify-between gap-3"><Label>Your gentle game plan</Label><span className="font-mono text-[10px] uppercase tracking-wider text-primary">4 small wins</span></div>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {[
-            ["01", "Arrive", "Take a 2-minute breath"],
-            ["02", "Choose", s.priority.done ? "Priority complete ✓" : "Finish your #1 priority"],
-            ["03", "Focus", log.focusMin > 0 ? `${log.focusMin} focused minutes ✓` : "Start one focused sprint"],
-            ["04", "Remember", "Save one little win tonight"],
-          ].map(([number, title, detail]) => (
-            <div key={number} className="rounded-2xl bg-secondary/55 p-3.5">
-              <p className="font-mono text-[10px] font-semibold text-primary">{number}</p>
-              <p className="mt-1.5 text-sm font-bold">{title}</p>
-              <p className="mt-1 text-xs leading-5 text-muted-foreground">{detail}</p>
-            </div>
-          ))}
+      <section aria-label="Today in balance" className="glass p-5">
+        <Label>Today in balance</Label>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          {balanceList({ title: "Doing", hint: "Progress on what matters", items: balance.doing, done: doingDone })}
+          {balanceList({ title: "Being", hint: "Looking after yourself", items: balance.being, done: beingDone })}
         </div>
+        <p role="status" className="mt-4 border-t border-border pt-3 text-sm text-muted-foreground">{balanceNote(doingDone, beingDone)}</p>
       </section>
-      <>
-        {pep && (
-          <motion.div initial={{ opacity: 0, y: 40, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 40 }} onClick={() => setPep(null)}
-            className="fixed inset-x-4 bottom-28 z-50 mx-auto max-w-sm rounded-2xl bg-ember p-4 text-center font-semibold text-primary-foreground shadow-glow">
-            {pep}
-          </motion.div>
-        )}
-      </>
+
+      <section aria-label="Today's plan" className="glass p-5">
+        <div className="flex items-center justify-between gap-3"><Label>Today's plan</Label><span className="font-mono text-[11px] text-muted-foreground">{open.length} open · {log.tasksDone} done · {log.focusMin}m focus</span></div>
+        {open.length ? (
+          <ul className="space-y-2">
+            {open.slice(0, 4).map((task) => (
+              <li key={task.id}>
+                <button type="button" aria-label={`Complete ${task.text}`} onClick={() => set((x) => toggleTask(x, task.id))} className="flex w-full items-center gap-3 rounded-xl bg-secondary/60 px-3 py-2.5 text-left text-sm hover:bg-secondary">
+                  <span aria-hidden="true" className="h-5 w-5 shrink-0 rounded-full border-2 border-muted-foreground" />
+                  <span className="min-w-0 flex-1 break-words">{task.text}</span>
+                  <span aria-hidden="true" className="shrink-0 font-mono text-xs text-primary">{"★".repeat(task.stars)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-sm text-muted-foreground">Nothing planned yet. Add two or three tasks — a short list is easier to finish.</p>}
+        {open.length > 4 && <p className="mt-2 text-xs text-muted-foreground">+ {open.length - 4} more in your plan</p>}
+        {open.length > COMFORTABLE_TASKS && <p role="note" className="mt-3 rounded-xl bg-primary/10 p-3 text-sm">That's a full day. What could wait until tomorrow without any harm?</p>}
+        <Tap v="ghost" className="mt-3 w-full" onClick={() => go({ tab: "routine", sub: "plan" })}><ListPlus className="h-4 w-4" /> {open.length ? "Open full plan" : "Plan my day"}</Tap>
+      </section>
+
+      <section aria-label="Goals into action" className="home-wide glass p-5">
+        <div className="flex items-center justify-between gap-3"><Label>Goals into action</Label><Target aria-hidden="true" className="h-4 w-4 text-primary" /></div>
+        {steps.length ? (
+          <ul className="grid gap-3 lg:grid-cols-2">
+            {steps.slice(0, 4).map((step) => (
+              <li key={step.goalId} className="grid grid-cols-[minmax(0,1fr)] items-center gap-3 rounded-2xl bg-secondary/55 p-3.5 sm:grid-cols-[minmax(0,1fr)_auto]">
+                <div className="min-w-0">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">{step.area} · {step.goal}</p>
+                  <p className="mt-1 break-words text-sm font-bold">{step.step}</p>
+                  {(step.milestone || step.deadline) && <p className="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">{step.milestone && <span>Toward: {step.milestone}</span>}{step.deadline && <span className="inline-flex items-center gap-1"><CalendarDays aria-hidden="true" className="h-3 w-3" />by {new Date(`${step.deadline}T00:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>}</p>}
+                </div>
+                {step.planned
+                  ? <span className="inline-flex items-center gap-1 text-xs font-semibold text-accent"><Check aria-hidden="true" className="h-4 w-4" /> On today's list</span>
+                  : <Tap v="lime" aria-label={`Add to today: ${step.step}`} className="px-3 py-2 text-xs" onClick={() => set((x) => planGoalStep(x, step.step))}><ListPlus className="h-4 w-4" /> Add to today</Tap>}
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-sm text-muted-foreground">Add a goal with a next tiny action and it will appear here, ready for today.</p>}
+        <Tap v="ghost" className="mt-3" onClick={() => go({ tab: "vision" })}>Open Vision <ArrowRight className="h-4 w-4" /></Tap>
+      </section>
+
+      {pep && (
+        <motion.div initial={{ opacity: 0, y: 40, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} onClick={() => setPep(null)}
+          className="fixed inset-x-4 bottom-28 z-50 mx-auto max-w-sm rounded-2xl bg-ember p-4 text-center font-semibold text-primary-foreground shadow-glow">
+          {pep}
+        </motion.div>
+      )}
     </div>
   );
 }

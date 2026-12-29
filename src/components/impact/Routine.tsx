@@ -5,7 +5,8 @@ import { Star, Trash2, Play, Pause, RotateCcw, Plus, Target, X, ListPlus, Pencil
 import { Card, Label, Tap, inputCls } from "./ui";
 import { type ImpactState, dayLog, patchDay, today, uid } from "@/lib/impact-store";
 import { estimate } from "@/lib/food";
-import { breathingPhase, editMeal } from "@/lib/daily-actions";
+import { breathingPhase, editMeal, toggleTask } from "@/lib/daily-actions";
+import type { RoutineSub } from "@/lib/command-center";
 
 type Set = (f: (s: ImpactState) => ImpactState) => void;
 
@@ -189,7 +190,7 @@ function Tasks({ s, set }: { s: ImpactState; set: Set }) {
   const toggle = (id: string) => {
     const k = s.tasks.find((y) => y.id === id); if (!k) return;
     const left = planned.filter((y) => !y.done && y.id !== id).length;
-    set((x) => patchDay({ ...x, tasks: x.tasks.map((y) => (y.id === id ? { ...y, done: !y.done, date: d } : y)) }, { tasksDone: Math.max(0, dayLog(x).tasksDone + (k.done ? -1 : 1)) }));
+    set((x) => toggleTask(x, id, d));
     if (!k.done) {
       confetti({ particleCount: 40, spread: 50, origin: { y: 0.7 } });
       if (left === 0 && planned.some((y) => y.id === id)) { setParty(true); confetti({ particleCount: 220, spread: 120, origin: { y: 0.5 } }); }
@@ -295,15 +296,15 @@ const SUB = [
   { id: "meals", label: "Meals" },
 ] as const;
 
-export function Routine({ s, set }: { s: ImpactState; set: Set }) {
+export function Routine({ s, set, initialSub = "breath" }: { s: ImpactState; set: Set; initialSub?: RoutineSub }) {
   const log = dayLog(s);
-  const [sub, setSub] = useState<(typeof SUB)[number]["id"]>("breath");
+  const [sub, setSub] = useState<RoutineSub>(initialSub);
   return (
     <div className="space-y-4">
       <h2 className="pt-2 text-3xl font-extrabold tracking-tight">Routine</h2>
       <div className="flex gap-1 rounded-full border border-border bg-secondary/50 p-1">
         {SUB.map((t) => (
-          <button key={t.id} onClick={() => setSub(t.id)} className="relative flex-1 rounded-full py-2 text-xs font-semibold">
+          <button key={t.id} aria-pressed={sub === t.id} onClick={() => setSub(t.id)} className="relative flex-1 rounded-full py-2 text-xs font-semibold">
             {sub === t.id && <motion.span layoutId="subpill" className="absolute inset-0 rounded-full bg-accent" transition={{ type: "spring", stiffness: 400, damping: 30 }} />}
             <span className={`relative ${sub === t.id ? "text-accent-foreground" : "text-muted-foreground"}`}>{t.label}</span>
           </button>

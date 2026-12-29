@@ -24,3 +24,7 @@
 - [x] Resolve or reproduce the recurring use-mobile TypeScript error.
 - [x] Verify install controls, standalone hiding, offline notice, brand icons, and preview-safe offline configuration.
 - [ ] Verify cold offline opening after publishing (production service worker output is unavailable in the development preview).
+- [x] Upgrade phase 1 — Home command center, goals into today's plan, welcome step, gentle weekly progress, keyboard focus rings.
+- [ ] Upgrade phase 2 — flexible habits, guided gratitude prompts, richer Unwind (waits on the user's review of phase 1).
+- [ ] Upgrade phase 3 — weekly and monthly insights with patterns and suggestions.
+- [ ] Upgrade phase 4 — calendar link, privacy controls, performance pass.

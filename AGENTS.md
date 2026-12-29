@@ -44,4 +44,5 @@ use the editor.
 - Daily rollover reclassifies past daily gratitude in place and runs on load, focus and a minute interval; preserve IDs, dates, text and photos and never copy existing memories.
 - User-uploaded Unwind audio stays as a Blob in browser IndexedDB, not localStorage or sync JSON, so large audio remains playable offline without breaking normal backups.
 - Shared daily action helpers own priority counter changes and meal edits so controls can be tested independently of presentation.
+- Home's command center derives balance, suggestions and goal steps from existing ImpactState through pure helpers in src/lib/command-center.ts; add no parallel tracking store, so offline, backup and sync keep working unchanged.
 <!-- AGENT-MEMORY:END -->

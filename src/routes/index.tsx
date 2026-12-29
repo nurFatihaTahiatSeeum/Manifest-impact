@@ -15,6 +15,7 @@ import { useCloudSync, signInWithGoogle } from "@/lib/cloud-sync";
 import { ProModal, SettingsDrawer } from "@/components/impact/Modals";
 import { Brand } from "@/components/impact/Brand";
 import { validateLicense } from "@/lib/licenses.functions";
+import type { Destination, RoutineSub } from "@/lib/command-center";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -43,6 +44,9 @@ type Tab = (typeof TABS)[number]["id"];
 function App() {
   const [s, set] = useImpact();
   const [tab, setTab] = useState<Tab>("home");
+  const [routineSub, setRoutineSub] = useState<RoutineSub>("breath");
+  const openTab = (id: Tab) => { setRoutineSub("breath"); setTab(id); };
+  const go = (to: Destination) => { setRoutineSub(to.sub ?? "breath"); setTab(to.tab); window.scrollTo(0, 0); };
   const [pro, setPro] = useState(false);
   const [settings, setSettings] = useState(false);
   const { user, ready } = useCloudSync();
@@ -86,7 +90,7 @@ function App() {
       <aside className="desktop-sidebar hidden lg:flex">
         <Link to="/" aria-label="ImpAct home"><Brand /></Link>
         <nav aria-label="Desktop navigation" className="mt-12 flex flex-col gap-2">
-          {TABS.map(({ id, label, Icon }) => <Tap key={id} v={tab === id ? "lime" : "ghost"} aria-current={tab === id ? "page" : undefined} onClick={() => setTab(id)} className="justify-start rounded-lg border-0 px-4 py-3"><Icon className="h-5 w-5" />{label}</Tap>)}
+          {TABS.map(({ id, label, Icon }) => <Tap key={id} v={tab === id ? "lime" : "ghost"} aria-current={tab === id ? "page" : undefined} onClick={() => openTab(id)} className="justify-start rounded-lg border-0 px-4 py-3"><Icon className="h-5 w-5" />{label}</Tap>)}
         </nav>
         <div className="mt-auto border-t border-border pt-5">
           <p className="break-words font-semibold">{displayName || "Your space"}</p>
@@ -131,8 +135,8 @@ function App() {
         ) : (
           <>
             <main className={`section-${tab} lg:mt-8`} key={tab}>
-              {tab === "home" && <Home s={s} set={set} name={displayName} />}
-              {tab === "routine" && <Routine s={s} set={set} />}
+              {tab === "home" && <Home s={s} set={set} name={displayName} go={go} />}
+              {tab === "routine" && <Routine s={s} set={set} initialSub={routineSub} />}
               {tab === "vision" && <Vision s={s} set={set} />}
               {tab === "gratitude" && <GratitudeSpace s={s} set={set} />}
               {tab === "unwind" && <Unwind s={s} set={set} />}
@@ -145,7 +149,7 @@ function App() {
 
       <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-[calc(100%-2rem)] max-w-md justify-between rounded-full border border-border bg-popover/85 p-1.5 backdrop-blur-xl lg:hidden">
         {TABS.map(({ id, label, Icon }) => (
-          <Tap v="ghost" key={id} aria-current={tab === id ? "page" : undefined} onClick={() => setTab(id)} className="relative min-w-0 flex-1 flex-col gap-0.5 rounded-full border-0 px-0 py-2 text-[9px] font-semibold">
+          <Tap v="ghost" key={id} aria-current={tab === id ? "page" : undefined} onClick={() => openTab(id)} className="relative min-w-0 flex-1 flex-col gap-0.5 rounded-full border-0 px-0 py-2 text-[9px] font-semibold">
             {tab === id && <motion.span layoutId="pill" className="absolute inset-0 rounded-full bg-ember" transition={{ type: "spring", stiffness: 400, damping: 30 }} />}
             <Icon className={`relative h-5 w-5 ${tab === id ? "text-primary-foreground" : "text-muted-foreground"}`} />
             <span className={`relative ${tab === id ? "text-primary-foreground" : "text-muted-foreground"}`}>{label}</span>
