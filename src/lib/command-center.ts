@@ -1,6 +1,6 @@
 import { dayLog, today, uid, type DayLog, type ImpactState, type Task } from "./impact-store";
 
-export type RoutineSub = "breath" | "plan" | "focus" | "meals";
+export type RoutineSub = "breath" | "plan" | "focus";
 export type Destination = { tab: "home" | "routine" | "vision" | "gratitude" | "unwind" | "insights"; sub?: RoutineSub };
 export type BalanceItem = { id: string; label: string; done: boolean; to: Destination };
 export type Suggestion = { title: string; detail: string; cta: string; to: Destination };

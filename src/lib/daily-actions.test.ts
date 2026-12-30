@@ -4,7 +4,7 @@ import { dayLog, today, type ImpactState } from "./impact-store";
 
 describe("daily controls", () => {
   it("undoes priority completion without removing other wins", () => {
-    const state: ImpactState = { name: "", priority: { text: "Read", done: true, date: today() }, tasks: [], meals: [], goals: [], gratitude: [], days: { [today()]: { focusMin: 0, tasksDone: 3, distractions: [] } }, reflection: {}, pro: false, forceNight: null };
+    const state: ImpactState = { name: "", priority: { text: "Read", done: true, date: today() }, tasks: [], meals: [], finances: [], goals: [], gratitude: [], days: { [today()]: { focusMin: 0, tasksDone: 3, distractions: [] } }, reflection: {}, pro: false, forceNight: null };
     const result = updatePriority(state, "Write");
     expect(result.priority).toEqual({ text: "Write", done: false, date: today() });
     expect(dayLog(result).tasksDone).toBe(2);

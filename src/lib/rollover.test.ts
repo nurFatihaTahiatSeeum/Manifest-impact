@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { rollover, type ImpactState } from "./impact-store";
 
-const base = (tasks: ImpactState["tasks"]): ImpactState => ({ name: "", priority: { text: "x", done: false, date: "2026-11-18" }, tasks, meals: [], goals: [], gratitude: [], days: {}, reflection: {}, pro: false, forceNight: null });
+const base = (tasks: ImpactState["tasks"]): ImpactState => ({ name: "", priority: { text: "x", done: false, date: "2026-11-18" }, tasks, meals: [], finances: [], goals: [], gratitude: [], days: {}, reflection: {}, pro: false, forceNight: null });
 
 describe("daily rollover", () => {
   it("moves earlier daily gratitude intact into Beautiful life without duplicating it", () => {

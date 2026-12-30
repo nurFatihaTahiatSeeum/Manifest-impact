@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Home as HomeI, Sunrise, Sun, Target, Heart, Moon, BarChart3, Settings, Crown, Clock } from "lucide-react";
+import { Home as HomeI, Sunrise, Sun, Target, Heart, Moon, BarChart3, Settings, Crown, Clock, SlidersHorizontal } from "lucide-react";
 import { useImpact } from "@/lib/impact-store";
 import { resolveDarkTheme } from "@/lib/theme";
 import { Home } from "@/components/impact/Home";
 import { Routine } from "@/components/impact/Routine";
+import { Controllables } from "@/components/impact/Controllables";
 import { Vision } from "@/components/impact/Vision";
 import { GratitudeSpace } from "@/components/impact/Gratitude";
 import { Tap } from "@/components/impact/ui";
@@ -32,12 +33,13 @@ export const Route = createFileRoute("/")({
 });
 
 const TABS = [
-  { id: "home", label: "Home", Icon: HomeI },
-  { id: "routine", label: "Routine", Icon: Sunrise },
-  { id: "vision", label: "Vision", Icon: Target },
-  { id: "gratitude", label: "Gratitude", Icon: Heart },
-  { id: "unwind", label: "Unwind", Icon: Moon },
-  { id: "insights", label: "Insights", Icon: BarChart3 },
+  { id: "home", label: "Home", mobileLabel: "Home", Icon: HomeI },
+  { id: "routine", label: "Plan & Action", mobileLabel: "Plan", Icon: Sunrise },
+  { id: "vision", label: "Vision Board", mobileLabel: "Vision", Icon: Target },
+  { id: "gratitude", label: "Gratitude Board", mobileLabel: "Gratitude", Icon: Heart },
+  { id: "controllables", label: "Controllables", mobileLabel: "Control", Icon: SlidersHorizontal },
+  { id: "unwind", label: "Unwind", mobileLabel: "Unwind", Icon: Moon },
+  { id: "insights", label: "Insights", mobileLabel: "Insights", Icon: BarChart3 },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
@@ -90,7 +92,7 @@ function App() {
       <aside className="desktop-sidebar hidden lg:flex">
         <Link to="/" aria-label="ImpAct home"><Brand /></Link>
         <nav aria-label="Desktop navigation" className="mt-12 flex flex-col gap-2">
-          {TABS.map(({ id, label, Icon }) => <Tap key={id} v={tab === id ? "lime" : "ghost"} aria-current={tab === id ? "page" : undefined} onClick={() => openTab(id)} className="justify-start rounded-lg border-0 px-4 py-3"><Icon className="h-5 w-5" />{label}</Tap>)}
+          {TABS.map(({ id, label, Icon }) => <Tap key={id} v={tab === id ? "lime" : "ghost"} aria-label={label} aria-current={tab === id ? "page" : undefined} onClick={() => openTab(id)} className="justify-start rounded-lg border-0 px-4 py-3"><Icon className="h-5 w-5" />{label}</Tap>)}
         </nav>
         <div className="mt-auto border-t border-border pt-5">
           <p className="break-words font-semibold">{displayName || "Your space"}</p>
@@ -137,6 +139,7 @@ function App() {
             <main className={`section-${tab} lg:mt-8`} key={tab}>
               {tab === "home" && <Home s={s} set={set} name={displayName} go={go} />}
               {tab === "routine" && <Routine s={s} set={set} initialSub={routineSub} />}
+              {tab === "controllables" && <Controllables s={s} set={set} />}
               {tab === "vision" && <Vision s={s} set={set} />}
               {tab === "gratitude" && <GratitudeSpace s={s} set={set} />}
               {tab === "unwind" && <Unwind s={s} set={set} />}
@@ -144,15 +147,15 @@ function App() {
             </main>
           </>
         )}
-        <footer className="mt-10 text-center font-mono text-[11px] text-muted-foreground">© {new Date().getFullYear()} ImpAct · In partnership with THE DEVINE</footer>
+        <footer className="mt-10 text-center font-mono text-[11px] text-muted-foreground">© {new Date().getFullYear()} ImpAct · In partnership with THE DIVINE</footer>
       </div>
 
       <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-[calc(100%-2rem)] max-w-md justify-between rounded-full border border-border bg-popover/85 p-1.5 backdrop-blur-xl lg:hidden">
-        {TABS.map(({ id, label, Icon }) => (
-          <Tap v="ghost" key={id} aria-current={tab === id ? "page" : undefined} onClick={() => openTab(id)} className="relative min-w-0 flex-1 flex-col gap-0.5 rounded-full border-0 px-0 py-2 text-[9px] font-semibold">
+        {TABS.map(({ id, label, mobileLabel, Icon }) => (
+          <Tap v="ghost" key={id} aria-label={label} title={label} aria-current={tab === id ? "page" : undefined} onClick={() => openTab(id)} className="relative min-w-0 flex-1 flex-col gap-0.5 rounded-full border-0 px-0 py-2 text-[9px] font-semibold">
             {tab === id && <motion.span layoutId="pill" className="absolute inset-0 rounded-full bg-ember" transition={{ type: "spring", stiffness: 400, damping: 30 }} />}
             <Icon className={`relative h-5 w-5 ${tab === id ? "text-primary-foreground" : "text-muted-foreground"}`} />
-            <span className={`relative ${tab === id ? "text-primary-foreground" : "text-muted-foreground"}`}>{label}</span>
+            <span className={`relative ${tab === id ? "text-primary-foreground" : "text-muted-foreground"}`}>{mobileLabel}</span>
           </Tap>
         ))}
       </nav>

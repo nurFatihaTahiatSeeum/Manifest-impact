@@ -4,7 +4,7 @@ import { toggleTask } from "./daily-actions";
 import { dayLog, today, type ImpactState } from "./impact-store";
 
 const d = today();
-const base = (patch: Partial<ImpactState> = {}): ImpactState => ({ name: "", priority: { text: "", done: false, date: d }, tasks: [], meals: [], goals: [], gratitude: [], days: {}, reflection: {}, pro: false, forceNight: null, ...patch });
+const base = (patch: Partial<ImpactState> = {}): ImpactState => ({ name: "", priority: { text: "", done: false, date: d }, tasks: [], meals: [], finances: [], goals: [], gratitude: [], days: {}, reflection: {}, pro: false, forceNight: null, ...patch });
 const ago = (n: number) => { const x = new Date(); x.setDate(x.getDate() - n); return today(x); };
 
 describe("daily command center", () => {

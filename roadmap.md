@@ -1,4 +1,7 @@
 # Requested updates
+- [x] Rename primary sections and update the THE DIVINE footer credit.
+- [ ] Move Meals under Controllables and add local daily finances, starred Happiness purchases, and gratitude handoff.
+- [x] Apply the soft lavender/pastel-orange light palette while preserving dark-theme behavior.
 - [x] Keep the breathing ball and place benefits and encouragement underneath it; make the Pro button visible and clickable.
 - [x] Check the reported use-mobile error against current source and preview diagnostics (not reproduced).
 - [x] Add saved Auto / Light / Dark appearance selection with automatic daytime and evening switching.

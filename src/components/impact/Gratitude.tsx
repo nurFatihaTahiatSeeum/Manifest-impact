@@ -85,7 +85,7 @@ export function GratitudeJournal({ s, set, journal = "daily" }: { s: ImpactState
   return (
     <div className="space-y-4">
       <div className="flex items-end justify-between pt-4">
-        <div><p className="font-mono text-xs text-muted-foreground">{entries.length} {entries.length === 1 ? "memory" : "memories"}</p><h3 className="text-2xl font-extrabold">{journal === "daily" ? "Daily gratitudes" : "Beautiful life"}</h3></div>
+        <div><p className="font-mono text-xs text-muted-foreground">{entries.length} {entries.length === 1 ? "memory" : "memories"}</p><h3 className="text-2xl font-extrabold">{journal === "daily" ? "Perks of life ✨" : "Achievements"}</h3></div>
         <Tap disabled={uploading} onClick={() => { resetDraft(); if (!writing) setWriting(true); }}>{writing ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}{writing ? "Cancel" : "Entry"}</Tap>
       </div>
 
@@ -187,9 +187,9 @@ function StoryJournal({ s, set }: { s: ImpactState; set: Set }) {
 export function GratitudeSpace({ s, set }: { s: ImpactState; set: Set }) {
   const [journal, setJournal] = useState<JournalKind | "story">("daily");
   return <div className="space-y-4">
-    <header className="pt-2"><p className="font-mono text-xs text-muted-foreground">The good in your everyday</p><h2 className="mt-1 text-3xl font-extrabold">Gratitude</h2></header>
+    <header className="pt-2"><p className="font-mono text-xs text-muted-foreground">The good in your everyday</p><h2 className="mt-1 text-3xl font-extrabold">Gratitude Board</h2></header>
     <div role="tablist" aria-label="Gratitude journals" className="flex gap-1 rounded-full border border-border bg-secondary/50 p-1">
-      {([ ["daily", "Daily gratitudes"], ["life", "Beautiful life"], ["story", "Write your story"] ] as const).map(([id, label]) => <Tap key={id} role="tab" aria-selected={journal === id} v={journal === id ? "lime" : "soft"} className="flex-1 px-2 text-xs" onClick={() => setJournal(id)}>{label}</Tap>)}
+      {([ ["daily", "Perks of life ✨"], ["life", "Achievements"], ["story", "Write your story"] ] as const).map(([id, label]) => <Tap key={id} role="tab" aria-selected={journal === id} v={journal === id ? "lime" : "soft"} className="flex-1 px-2 text-xs" onClick={() => setJournal(id)}>{label}</Tap>)}
     </div>
     <div role="tabpanel">{journal === "story" ? <StoryJournal s={s} set={set} /> : <GratitudeJournal key={journal} s={s} set={set} journal={journal} />}</div>
   </div>;

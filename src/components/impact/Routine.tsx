@@ -250,7 +250,7 @@ function Tasks({ s, set }: { s: ImpactState; set: Set }) {
   );
 }
 
-function Fuel({ s, set }: { s: ImpactState; set: Set }) {
+export function Fuel({ s, set }: { s: ImpactState; set: Set }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [mealDraft, setMealDraft] = useState({ name: "", kcal: 0, p: 0, c: 0, f: 0 });
   const [q, setQ] = useState(""); const [err, setErr] = useState("");
@@ -293,7 +293,6 @@ const SUB = [
   { id: "breath", label: "Breath" },
   { id: "plan", label: "Plan" },
   { id: "focus", label: "Focus" },
-  { id: "meals", label: "Meals" },
 ] as const;
 
 export function Routine({ s, set, initialSub = "breath" }: { s: ImpactState; set: Set; initialSub?: RoutineSub }) {
@@ -301,7 +300,7 @@ export function Routine({ s, set, initialSub = "breath" }: { s: ImpactState; set
   const [sub, setSub] = useState<RoutineSub>(initialSub);
   return (
     <div className="space-y-4">
-      <h2 className="pt-2 text-3xl font-extrabold tracking-tight">Routine</h2>
+      <h2 className="pt-2 text-3xl font-extrabold tracking-tight">Plan &amp; Action</h2>
       <div className="flex gap-1 rounded-full border border-border bg-secondary/50 p-1">
         {SUB.map((t) => (
           <button key={t.id} aria-pressed={sub === t.id} onClick={() => setSub(t.id)} className="relative flex-1 rounded-full py-2 text-xs font-semibold">
@@ -318,7 +317,6 @@ export function Routine({ s, set, initialSub = "breath" }: { s: ImpactState; set
       </>)}
       {sub === "plan" && <Tasks s={s} set={set} />}
       {sub === "focus" && <Sprint s={s} set={set} />}
-      {sub === "meals" && <Fuel s={s} set={set} />}
     </div>
   );
 }

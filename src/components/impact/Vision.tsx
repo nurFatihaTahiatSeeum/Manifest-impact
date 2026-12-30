@@ -27,7 +27,7 @@ export function Vision({ s, set }: { s: ImpactState; set: (f: (s: ImpactState) =
   return (
     <div className="space-y-4">
       <div className="flex items-end justify-between pt-2">
-        <div><p className="font-mono text-xs text-muted-foreground">Your bigger picture</p><h2 className="text-3xl font-extrabold tracking-tight">Vision</h2></div>
+        <div><p className="font-mono text-xs text-muted-foreground">Your bigger picture</p><h2 className="text-3xl font-extrabold tracking-tight">Vision Board</h2></div>
         {view === "goals" && <Tap onClick={() => { setEditId(null); setF({ title: "", area: "Career", scene: "", next: "", ms: "" }); setMilestones([{ t: "", done: false }]); setOpen(!open); }}>{open ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}{open ? "Cancel" : "Goal"}</Tap>}
       </div>
       <div role="tablist" aria-label="Vision views" className="flex gap-1 rounded-full border border-border bg-secondary/50 p-1">

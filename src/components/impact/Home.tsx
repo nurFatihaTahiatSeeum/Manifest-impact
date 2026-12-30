@@ -120,7 +120,7 @@ export function Home({ s, set, name, go }: { s: ImpactState; set: (f: (s: Impact
         <section aria-label="Welcome" className="home-wide glass p-5">
           <Label>Welcome · 10 seconds</Label>
           <h2 className="text-lg font-bold">What matters most to you right now?</h2>
-          <p className="mt-1 text-sm text-muted-foreground">ImpAct will bring those goals to the top of your day. You can change this any time by adding goals in Vision.</p>
+          <p className="mt-1 text-sm text-muted-foreground">ImpAct will bring those goals to the top of your day. You can change this any time by adding goals in Vision Board.</p>
           {!(name || s.name) && <input aria-label="Your first name" className={`${inputCls} mt-3`} value={nameDraft} onChange={(e) => setNameDraft(e.target.value)} placeholder="Your first name (optional)" />}
           <div className="mt-3 flex flex-wrap gap-2">
             {FOCUS_AREAS.map((area) => <Tap key={area} v="soft" onClick={() => set((x) => ({ ...x, focus: area, name: x.name || nameDraft.trim() }))}>{area}</Tap>)}
@@ -256,7 +256,7 @@ export function Home({ s, set, name, go }: { s: ImpactState; set: (f: (s: Impact
             ))}
           </ul>
         ) : <p className="text-sm text-muted-foreground">Add a goal with a next tiny action and it will appear here, ready for today.</p>}
-        <Tap v="ghost" className="mt-3" onClick={() => go({ tab: "vision" })}>Open Vision <ArrowRight className="h-4 w-4" /></Tap>
+        <Tap v="ghost" className="mt-3" onClick={() => go({ tab: "vision" })}>Open Vision Board <ArrowRight className="h-4 w-4" /></Tap>
       </section>
 
       {pep && (
