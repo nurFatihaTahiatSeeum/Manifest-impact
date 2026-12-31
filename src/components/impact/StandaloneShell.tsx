@@ -40,7 +40,7 @@ export function StandaloneShell({ children }: { children: ReactNode }) {
           </Link>
         </header>
         {children}
-        <footer className="mt-12 text-center font-mono text-[11px] text-muted-foreground">© {new Date().getFullYear()} ImpAct · In partnership with THE DIVINE</footer>
+        <footer className="mt-12 text-center font-mono text-[11px] text-muted-foreground">© {new Date().getFullYear()} ImpAct · with THE DIVINE</footer>
       </div>
     </div>
   );

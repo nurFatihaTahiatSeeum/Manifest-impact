@@ -81,27 +81,27 @@
 :root {
   --radius: 1.25rem;
   color-scheme: light;
-  --background: oklch(0.97 0.025 55);
-  --foreground: oklch(0.29 0.045 305);
-  --card: oklch(0.99 0.014 75);
+  --background: oklch(0.935 0.035 48);
+  --foreground: oklch(0.28 0.045 305);
+  --card: oklch(0.975 0.018 72);
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.75 0.13 48);
-  --primary-foreground: oklch(0.24 0.045 35);
-  --secondary: oklch(0.93 0.035 305);
+  --primary: oklch(0.68 0.15 48);
+  --primary-foreground: oklch(0.22 0.04 300);
+  --secondary: oklch(0.875 0.045 300);
   --secondary-foreground: var(--foreground);
   --muted: var(--secondary);
-  --muted-foreground: oklch(0.47 0.045 300);
-  --accent: oklch(0.58 0.105 300);
+  --muted-foreground: oklch(0.43 0.045 300);
+  --accent: oklch(0.58 0.13 300);
   --accent-foreground: oklch(0.99 0.01 300);
   --destructive: oklch(0.52 0.19 25);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.87 0.035 305);
+  --border: oklch(0.82 0.04 300);
   --input: var(--border);
   --ring: var(--primary);
   --coral: oklch(0.58 0.15 30);
-  --sky: oklch(0.49 0.085 210);
+  --sky: oklch(0.48 0.085 210);
   --tone-foreground: oklch(0.99 0.008 190);
   --landscape-text: oklch(0.99 0.008 85);
   --landscape-shade: linear-gradient(transparent, oklch(0.18 0.03 190 / 85%));
@@ -118,10 +118,17 @@
   --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
-  --gradient-ember: linear-gradient(135deg, oklch(0.87 0.085 305), oklch(0.84 0.11 50) 58%, oklch(0.79 0.13 35));
-  --gradient-glow: linear-gradient(160deg, oklch(0.975 0.025 300), oklch(0.96 0.035 55) 58%, oklch(0.94 0.045 40));
-  --shadow-glow: 0 8px 24px -12px oklch(0.62 0.12 305 / 28%);
-  --shadow-card: 0 12px 32px -24px oklch(0.28 0.045 305 / 20%);
+  --gradient-ember: linear-gradient(135deg, oklch(0.76 0.12 305), oklch(0.75 0.15 50) 58%, oklch(0.72 0.16 37));
+  --gradient-glow: linear-gradient(160deg, oklch(0.94 0.035 300), oklch(0.93 0.055 45) 58%, oklch(0.91 0.07 36));
+  --shadow-glow: 0 8px 24px -12px oklch(0.58 0.13 305 / 35%);
+  --shadow-card: 0 12px 32px -24px oklch(0.28 0.045 305 / 24%);
+  --ambient-sky: oklch(0.92 0.045 300);
+  --ambient-horizon: oklch(0.91 0.075 28);
+  --ambient-sun: oklch(0.92 0.14 58 / 68%);
+  --ambient-cloud: oklch(0.98 0.018 300 / 34%);
+  --ambient-glow: oklch(0.84 0.13 38 / 32%);
+  --ambient-hill-lavender: oklch(0.78 0.09 210 / 42%);
+  --ambient-hill-peach: oklch(0.8 0.12 42 / 38%);
 }
 
 .night {
@@ -129,22 +136,29 @@
   --background: oklch(0.23 0.05 275);
   --foreground: oklch(0.95 0.025 290);
   --card: oklch(0.29 0.06 275);
-  --primary: oklch(0.82 0.11 60);
-  --gradient-ember: linear-gradient(135deg, oklch(0.88 0.08 75), oklch(0.8 0.12 50) 55%, oklch(0.78 0.11 25));
+  --primary: oklch(0.81 0.12 56);
+  --gradient-ember: linear-gradient(135deg, oklch(0.68 0.13 300), oklch(0.76 0.14 50) 55%, oklch(0.72 0.15 32));
   --primary-foreground: var(--background);
-  --secondary: oklch(0.33 0.055 275);
+  --secondary: oklch(0.34 0.06 282);
   --muted-foreground: oklch(0.77 0.05 290);
-  --accent: oklch(0.8 0.09 185);
-  --accent-foreground: oklch(0.23 0.04 185);
-  --border: oklch(0.37 0.08 275);
+  --accent: oklch(0.75 0.1 300);
+  --accent-foreground: oklch(0.23 0.04 280);
+  --border: oklch(0.38 0.065 282);
   --destructive: oklch(0.72 0.16 25);
   --coral: oklch(0.8 0.12 35);
   --sky: oklch(0.8 0.08 210);
   --tone-foreground: oklch(0.2 0.035 190);
   --chart-5: oklch(0.85 0.1 95);
-  --gradient-glow: linear-gradient(160deg, var(--background), oklch(0.27 0.05 320) 60%, oklch(0.3 0.06 40));
-  --shadow-glow: 0 8px 24px -12px oklch(0.8 0.13 80 / 30%);
+  --gradient-glow: linear-gradient(160deg, var(--background), oklch(0.28 0.06 315) 60%, oklch(0.29 0.08 40));
+  --shadow-glow: 0 8px 24px -12px oklch(0.8 0.13 56 / 30%);
   --shadow-card: 0 12px 32px -24px oklch(0 0 0 / 60%);
+  --ambient-sky: oklch(0.31 0.06 292);
+  --ambient-horizon: oklch(0.33 0.09 20);
+  --ambient-sun: oklch(0.82 0.12 58 / 27%);
+  --ambient-cloud: oklch(0.58 0.07 300 / 16%);
+  --ambient-glow: oklch(0.7 0.12 38 / 17%);
+  --ambient-hill-lavender: oklch(0.41 0.09 300 / 44%);
+  --ambient-hill-peach: oklch(0.42 0.1 42 / 32%);
 }
 
 @layer base {
@@ -218,7 +232,31 @@ body { font-family: var(--font-sans); transition: background-color .6s; -webkit-
   .section-gratitude [role="tabpanel"] > div > .glass { max-width: 700px; }
 }
 @media (max-width: 767px) { .vision-canvas { height: max(440px, calc(100dvh - 290px)); } }
-body { letter-spacing: 0; background-image: var(--gradient-glow); background-attachment: fixed; }
+body { letter-spacing: 0; background-color: var(--color-background); background-image: none; }
+body::before, body::after {
+  content: "";
+  position: fixed;
+  inset: -4vh -4vw;
+  z-index: 0;
+  pointer-events: none;
+}
+body::before {
+  background-image:
+    radial-gradient(circle at 78% 16%, var(--ambient-sun) 0 3.4rem, transparent 8rem),
+    radial-gradient(ellipse 68% 24% at 13% 104%, var(--ambient-hill-lavender) 0 48%, transparent 50%),
+    radial-gradient(ellipse 77% 22% at 97% 103%, var(--ambient-hill-peach) 0 49%, transparent 51%),
+    linear-gradient(180deg, var(--ambient-sky) 0%, var(--ambient-horizon) 48%, var(--background) 100%);
+  background-repeat: no-repeat;
+  animation: sunrise-landscape 38s ease-in-out infinite;
+}
+body::after {
+  background-image:
+    radial-gradient(ellipse 27% 13% at 17% 18%, var(--ambient-cloud) 0 40%, transparent 100%),
+    radial-gradient(ellipse 33% 16% at 87% 35%, var(--ambient-glow) 0 20%, transparent 100%);
+  filter: blur(22px);
+  opacity: .7;
+  animation: dawn-glow 30s ease-in-out infinite alternate;
+}
 body > * { position: relative; z-index: 1; }
 .glass { transition: transform .25s, border-color .25s; }
 .glass:hover { border-color: var(--primary); }
@@ -231,4 +269,14 @@ input[type="date"], input[type="time"] { color-scheme: inherit; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  body::before, body::after { animation: none; }
+}
+
+@keyframes sunrise-landscape {
+  0%, 100% { transform: scale(1.06) translate3d(-.2%, 0, 0); }
+  50% { transform: scale(1.09) translate3d(.2%, -.5%, 0); }
+}
+@keyframes dawn-glow {
+  from { transform: translate3d(-1%, 0, 0) scale(.98); }
+  to { transform: translate3d(1%, -1%, 0) scale(1.03); }
 }

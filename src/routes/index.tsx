@@ -147,7 +147,7 @@ function App() {
             </main>
           </>
         )}
-        <footer className="mt-10 text-center font-mono text-[11px] text-muted-foreground">© {new Date().getFullYear()} ImpAct · In partnership with THE DIVINE</footer>
+        <footer className="mt-10 text-center font-mono text-[11px] text-muted-foreground">© {new Date().getFullYear()} ImpAct · with THE DIVINE</footer>
       </div>
 
       <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-[calc(100%-2rem)] max-w-md justify-between rounded-full border border-border bg-popover/85 p-1.5 backdrop-blur-xl lg:hidden">
