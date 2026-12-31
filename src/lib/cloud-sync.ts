@@ -19,7 +19,7 @@ let ready = false;
 async function push(s: ImpactState) {
   if (!user || !s.pro) return;
   status = "syncing"; emit();
-  const { error } = await supabase.from("user_state").upsert({ user_id: user.id, data: s as unknown as Json, updated_at: new Date().toISOString() });
+  const { error } = await supabase.from("user_state").upsert({ user_id: user.id, data: s as unknown as NonNullable<Json>, updated_at: new Date().toISOString() });
   status = error ? "error" : "synced";
   if (!error) lastSynced = new Date().toISOString();
   emit();
